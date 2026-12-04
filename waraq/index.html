@@ -197,7 +197,7 @@ Cine.hero=function(o){
   function initGL(){
     var THREE=window.THREE;if(!THREE)return;
     var r;try{r=new THREE.WebGLRenderer({canvas:canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false})}catch(e){return}
-    var QL=[Math.min(devicePixelRatio||1,coarse?1.25:1.5),1,.75],qi=0,DPR=QL[0];
+    var QL=[Math.min(devicePixelRatio||1,o.maxDpr||(coarse?1.25:1.5)),1,.75],qi=0,DPR=QL[0];
     r.setPixelRatio(DPR);r.setSize(innerWidth,innerHeight,false);r.setClearColor(o.bg,1);
     var scene=new THREE.Scene();if(o.fog)scene.fog=new THREE.FogExp2(o.bg,o.fog);
     var cam=new THREE.PerspectiveCamera(coarse?(o.fov||58)+8:(o.fov||58),innerWidth/innerHeight,.1,o.far||160);
@@ -293,7 +293,7 @@ C.hero({tun:$('.tun'),canvas:$('#gl'),bg:0x17110d,fog:.028,fov:66,far:140,fonts:
     function show(){card.innerHTML='<b></b><span></span>';card.firstChild.textContent=d[0];card.lastChild.textContent=cat[d[1]]+' · مثال للعرض'}
     b.addEventListener('mouseenter',show);b.addEventListener('focus',show);b.addEventListener('click',show);box.appendChild(b);bs.push(b)});
   $$('.chips button').forEach(function(c){c.addEventListener('click',function(){$$('.chips button').forEach(function(o){o.classList.remove('on')});c.classList.add('on');var k=c.dataset.c;bs.forEach(function(b){b.classList.toggle('dim',k!=='all'&&b.dataset.c!==k)})})});
-  if(hasGS&&!reduce)gsap.from('.bk',{y:140,opacity:0,stagger:.05,ease:'power2.out',scrollTrigger:{trigger:'.shelf',start:'top 60%',end:'top 10%',scrub:.5}});
+  if(hasGS&&!reduce)gsap.set('.bk',{transition:'none'});gsap.from('.bk',{y:140,opacity:0,duration:.9,stagger:.05,ease:'power2.out',clearProps:'opacity,transform,transition',scrollTrigger:{trigger:'.books',start:'top 88%',once:true}});
 })();
 /* open now (Cairo time) */
 (function(){var st=$('[data-st]'),box=$('[data-state]');

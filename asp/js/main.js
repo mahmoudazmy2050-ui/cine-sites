@@ -128,7 +128,7 @@ function applyDom(S,P){
   });
   var act=P>=SEG0?S.act:0;
   if(act!==lastAct){lastAct=act;orbitLinks.forEach(function(a,k){a.classList.toggle("on",k===act)});$$("i",dots).forEach(function(d,k){d.classList.toggle("on",k===act)})}
-  dots.style.opacity=P>=SEG0?1:0;
+  dots.style.opacity=P>=SEG0?1:0;heroEl.classList.toggle("inside",S.ov>.45&&P>=SEG0);
 }
 orbitLinks.forEach(function(a,k){
   a.addEventListener("click",function(e){
@@ -141,40 +141,40 @@ orbitLinks.forEach(function(a,k){
 function initGL(){
   if(!window.THREE)return null;
   var T=THREE,renderer;
-  try{renderer=new T.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:"high-performance"})}catch(e){canvas.style.display="none";return null}
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  try{renderer=new T.WebGLRenderer({canvas:canvas,antialias:(devicePixelRatio||1)<1.5,alpha:true,powerPreference:"high-performance"})}catch(e){canvas.style.display="none";return null}
+  var PRs=Math.min(devicePixelRatio||1,1.5);renderer.setPixelRatio(PRs);
   renderer.outputColorSpace=T.SRGBColorSpace;
   var scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.1,100);cam.position.set(0,0.4,10.5);
   var world=new T.Group();scene.add(world);
   var rig=new T.Group();world.add(rig);
   var tilt=new T.Group();rig.add(tilt);tilt.rotation.x=.2;
 
-  scene.add(new T.HemisphereLight(0xfff4de,0x6f8fd6,1.15));
-  var key=new T.PointLight(0xffe2ae,90,40);key.position.set(4,5,8);scene.add(key);
-  var rim=new T.PointLight(0x9fb8ff,50,30);rim.position.set(-6,-2,5);scene.add(rim);
+  scene.add(new T.HemisphereLight(0xffffff,0xd9cfcf,1.25));
+  var key=new T.PointLight(0xffffff,80,40);key.position.set(4,5,8);scene.add(key);
+  var rim=new T.PointLight(0xff8a90,40,30);rim.position.set(-6,-2,5);scene.add(rim);
 
-  var goldMat=new T.MeshStandardMaterial({color:0xe3bd72,metalness:.85,roughness:.3,emissive:0x5a410f,emissiveIntensity:.7});
-  var thin=new T.MeshStandardMaterial({color:0xf6dc9c,metalness:.85,roughness:.28,emissive:0x6a4c12,emissiveIntensity:.8});
+  var goldMat=new T.MeshStandardMaterial({color:0x1a1515,metalness:.55,roughness:.32});
+  var thin=new T.MeshStandardMaterial({color:0xd8232a,metalness:.3,roughness:.35,emissive:0x5a0a10,emissiveIntensity:.7});
 
   /* the institute logo as a 3D gold medallion */
   var logo=new T.Group();world.add(logo);
-  var coin=new T.Mesh(new T.CylinderGeometry(1.3,1.3,.3,80),goldMat);coin.rotation.x=PI/2;logo.add(coin);
+  var coin=new T.Mesh(new T.CylinderGeometry(1.3,1.3,.3,48),goldMat);coin.rotation.x=PI/2;logo.add(coin);
   var ltex=new T.TextureLoader().load((window.IMG&&IMG.logo)||"img/logo.webp");ltex.colorSpace=T.SRGBColorSpace;ltex.anisotropy=8;
   var faceMat=new T.MeshBasicMaterial({map:ltex,transparent:true,color:0xffffff});
-  var disc=new T.CircleGeometry(1.16,96);
+  var disc=new T.CircleGeometry(1.16,64);
   var bg1=new T.Mesh(disc,new T.MeshBasicMaterial({color:0xffffff}));bg1.position.z=.152;logo.add(bg1);
   var f1=new T.Mesh(disc,faceMat);f1.position.z=.154;logo.add(f1);
   var bg2=new T.Mesh(disc,new T.MeshBasicMaterial({color:0xffffff}));bg2.position.z=-.152;bg2.rotation.y=PI;logo.add(bg2);
   var f2=new T.Mesh(disc,faceMat);f2.position.z=-.154;f2.rotation.y=PI;logo.add(f2);
-  [.15,-.15].forEach(function(z){var r=new T.Mesh(new T.TorusGeometry(1.24,.085,20,120),thin);r.position.z=z;logo.add(r)});
+  [.15,-.15].forEach(function(z){var r=new T.Mesh(new T.TorusGeometry(1.24,.085,12,72),thin);r.position.z=z;logo.add(r)});
   var glow=new T.Sprite(new T.SpriteMaterial({map:radial(),color:0xffd391,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false}));
-  glow.scale.set(6.4,6.4,1);glow.position.z=-.6;logo.add(glow);
+  glow.visible=false;
   function radial(){var c=document.createElement("canvas");c.width=c.height=128;var x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"rgba(255,225,160,.95)");g.addColorStop(.3,"rgba(255,200,120,.35)");g.addColorStop(1,"rgba(255,190,100,0)");x.fillStyle=g;x.fillRect(0,0,128,128);var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 
   /* thin gold rings around the logo */
   var rings=[];
-  [[1.9,.016,thin,PI/2.2,.2,0,.2],[2.35,.012,goldMat,PI/2.8,-.5,0,-.16],[2.8,.014,thin,PI/2,.9,.4,.12]].forEach(function(a){
-    var m=new T.Mesh(new T.TorusGeometry(a[0],a[1],12,160),a[2]);m.rotation.set(a[3],a[4],a[5]);logo.add(m);rings.push({m:m,s:a[6],ax:[a[3],a[4],a[5]]});
+  [[1.9,.016,thin,PI/2.2,.2,0,.2],[2.35,.012,thin,PI/2.8,-.5,0,-.16],[2.8,.014,thin,PI/2,.9,.4,.12]].forEach(function(a){
+    var m=new T.Mesh(new T.TorusGeometry(a[0],a[1],8,96),a[2]);m.rotation.set(a[3],a[4],a[5]);logo.add(m);rings.push({m:m,s:a[6],ax:[a[3],a[4],a[5]]});
   });
 
   /* four institute plates on a ring */
@@ -182,23 +182,23 @@ function initGL(){
   var loader=new T.TextureLoader();
   keys.forEach(function(k,i){
     var tex=loader.load(window.KX_IMG[k]);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-    var th=i*PI/2,g=new T.CylinderGeometry(PR,PR,H,48,1,true,th-L/2,L);
-    var mat=new T.MeshBasicMaterial({map:tex,side:T.FrontSide,transparent:true,color:0x9099b0});
+    var th=i*PI/2,g=new T.CylinderGeometry(PR,PR,H,28,1,true,th-L/2,L);
+    var mat=new T.MeshBasicMaterial({map:tex,side:T.FrontSide,transparent:true,color:0xb4adad});
     var tex2=tex.clone();tex2.colorSpace=T.SRGBColorSpace;tex2.wrapS=T.RepeatWrapping;tex2.repeat.x=-1;tex2.needsUpdate=true;
-    var mat2=new T.MeshBasicMaterial({map:tex2,side:T.BackSide,transparent:true,color:0x9099b0});
+    var mat2=new T.MeshBasicMaterial({map:tex2,side:T.BackSide,transparent:true,color:0xb4adad});
     var m=new T.Mesh(g,mat),grp=new T.Group();grp.add(m);grp.add(new T.Mesh(g,mat2));
     var pts=[],a0=th-L/2,hh=H/2,SEG=24;
     for(var q=0;q<=SEG;q++){var a=a0+L*q/SEG;pts.push(new T.Vector3(PR*Math.sin(a),hh,PR*Math.cos(a)))}
     for(var q=SEG;q>=0;q--){var a=a0+L*q/SEG;pts.push(new T.Vector3(PR*Math.sin(a),-hh,PR*Math.cos(a)))}
-    var edge=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0xe9c47e,transparent:true,opacity:.7}));grp.add(edge);
+    var edge=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x1a1515,transparent:true,opacity:.7}));grp.add(edge);
     tilt.add(grp);plates.push({g:grp,m:mat,m2:mat2,e:edge,th:th});
   });
 
   /* stars / dust */
-  var N=1200,pos=new Float32Array(N*3),col=new Float32Array(N*3),c1=new T.Color(0xfff0cf),c2=new T.Color(0xbcd0ff);
+  var N=0,pos=new Float32Array(N*3),col=new Float32Array(N*3),c1=new T.Color(0xfff0cf),c2=new T.Color(0xbcd0ff);
   for(var j=0;j<N;j++){var r=9+Math.random()*30,u=Math.random()*PI*2,v=Math.acos(2*Math.random()-1);pos[j*3]=r*Math.sin(v)*Math.cos(u);pos[j*3+1]=r*Math.cos(v)*.7;pos[j*3+2]=r*Math.sin(v)*Math.sin(u)-6;var cc=Math.random()<.5?c1:c2;col[j*3]=cc.r;col[j*3+1]=cc.g;col[j*3+2]=cc.b}
   var sg=new T.BufferGeometry();sg.setAttribute("position",new T.BufferAttribute(pos,3));sg.setAttribute("color",new T.BufferAttribute(col,3));
-  var stars=new T.Points(sg,new T.PointsMaterial({size:.05,vertexColors:true,transparent:true,opacity:.7,sizeAttenuation:true,depthWrite:false}));scene.add(stars);
+  var stars=new T.Points(sg,new T.PointsMaterial({size:.05,vertexColors:true,transparent:true,opacity:.7,sizeAttenuation:true,depthWrite:false}));
 
   var mx=0,my=0,smx=0,smy=0,clock=new T.Clock(),intro={v:0},baseS=.8,baseX=-1.9,mobile=false;
   addEventListener("pointermove",function(e){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
@@ -211,8 +211,10 @@ function initGL(){
   }
   resize();addEventListener("resize",resize);
 
+  var fa=0,fn=0;
   function render(S,P){
     var dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+    fa+=dt;fn++;if(fn>=45){var av=fa/fn;fa=0;fn=0;if(av>.026&&PRs>.8){PRs=Math.max(.75,PRs-.25);renderer.setPixelRatio(PRs);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}}
     smx+=(mx-smx)*.05;smy+=(my-smy)*.05;
     var e0=sm(P/SEG0),dv=S.dive;
     world.position.x=baseX*(1-e0);world.position.y=mobile?1.55*(1-e0):0;
@@ -225,8 +227,8 @@ function initGL(){
     glow.material.opacity=.7+Math.sin(t*1.6)*.12;
     plates.forEach(function(p,i){
       var on=i===S.act;
-      p.m.color.lerp(on?new T.Color(0xffffff):new T.Color(0x8f98b4),.1);p.m2.color.copy(p.m.color);
-      p.e.material.opacity+=((on?1:.4)-p.e.material.opacity)*.1;
+      p.m.color.lerp(on?new T.Color(0xffffff):new T.Color(0xb4adad),.1);p.m2.color.copy(p.m.color);
+      p.e.material.opacity+=((on?.9:.25)-p.e.material.opacity)*.1;p.e.material.color.set(on?0xd8232a:0x1a1515);
       p.g.position.y=Math.sin(t*.8+i*1.7)*.07*(1-dv);
     });
     stars.rotation.y=t*.01+smx*.05;stars.rotation.x=smy*.03;
@@ -244,7 +246,7 @@ gl3=initGL()||{};
   requestAnimationFrame(tick);
   var now=performance.now(),dtp=Math.min(.25,(now-(tick.t||now))/1000);tick.t=now;Ps+=(Pt-Ps)*(1-Math.exp(-dtp*7));if(Math.abs(Pt-Ps)<.0002)Ps=Pt;
   var S=journey(Ps);applyDom(S,Ps);
-  if(gl3.render&&heroVisible)gl3.render(S,Ps);
+  if(gl3.render&&heroVisible&&!(S.ov>.97)){var _t=performance.now();gl3.render(S,Ps);if(window.__rms)window.__rms.push(performance.now()-_t)}
 })();
 
 /* ---------- hero intro ---------- */
@@ -273,7 +275,7 @@ if(hasG){
     gsap.fromTo(img,{yPercent:-7,scale:1.14},{yPercent:7,scale:1.14,ease:"none",scrollTrigger:{trigger:p,start:"top bottom",end:"bottom top",scrub:true}});
     gsap.from($$(".panel-c > *",p),{y:40,opacity:0,duration:1,stagger:.1,ease:"power3.out",scrollTrigger:{trigger:p,start:"top 70%",once:true}});
     var next=panels[i+1];
-    if(next)gsap.to(p,{scale:.93,filter:"brightness(.45)",ease:"none",scrollTrigger:{trigger:next,start:"top 85%",end:"top 12%",scrub:true}});
+    if(next){var dm=document.createElement("div");dm.className="panel-dim";p.appendChild(dm);gsap.to(p,{scale:.93,ease:"none",scrollTrigger:{trigger:next,start:"top 85%",end:"top 12%",scrub:true}});gsap.to(dm,{opacity:.6,ease:"none",scrollTrigger:{trigger:next,start:"top 85%",end:"top 12%",scrub:true}})}
   });
 
   // timeline

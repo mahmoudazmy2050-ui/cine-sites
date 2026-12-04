@@ -19,7 +19,7 @@ h1,h2,h3{font-family:var(--fd);font-weight:700}
 .nav nav{display:flex;gap:26px;font-size:15px}.nav nav a{opacity:.8}.nav nav a:hover{opacity:1;color:var(--ember)}
 .pill{background:var(--ember);color:#1a0c04;font-weight:700;padding:8px 22px;border-radius:99px;font-size:15px}
 @media(max-width:820px){.nav nav{display:none}}
-.tun{height:640vh;position:relative}
+.tun{height:560vh;position:relative}
 .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(8,4,2,.75) 100%);pointer-events:none}
@@ -31,9 +31,10 @@ h1,h2,h3{font-family:var(--fd);font-weight:700}
 .hint{position:absolute;bottom:5vh;width:100%;text-align:center;font-size:14px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.85}
 .hint span{width:1px;height:34px;background:linear-gradient(var(--ember),transparent);animation:hn 1.8s ease-in-out infinite}
 @keyframes hn{0%,100%{transform:scaleY(.3);transform-origin:top}50%{transform:scaleY(1)}}
-.gfade{position:absolute;inset:0;background:var(--crema);opacity:0;z-index:4;pointer-events:none;will-change:opacity}
+.gfade{position:absolute;inset:0;background:var(--crema);opacity:0;z-index:4;pointer-events:none;will-change:opacity;display:grid;place-items:center}
+.fw{font-family:var(--fd);font-weight:700;font-size:clamp(56px,11vw,170px);line-height:1.4;color:var(--ink);opacity:0;will-change:transform,opacity}
 /* roast curve */
-.roast{height:380vh;background:var(--crema);color:var(--ink);position:relative}
+.roast{margin-top:-60vh;z-index:6;height:380vh;background:var(--crema);color:var(--ink);position:relative}
 .rpin{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:4vw;padding:10vh 6vw}
 .rtxt h2{font-size:clamp(46px,7vw,104px);line-height:1.35;margin:14px 0 26px}
 .rnote{font-size:clamp(17px,1.5vw,22px);min-height:3.6em;max-width:20em}
@@ -120,7 +121,7 @@ h2{margin-top:clamp(14px,2.4vh,28px)!important;margin-bottom:max(clamp(22px,4.5v
     <p class="sub" data-sub>محمصة بن · الإسكندرية</p>
     <div class="hud" data-hud aria-hidden="true"><b data-temp dir="ltr">٢٥°</b><span data-stage>أخضر</span></div>
     <p class="hint" data-hint><span></span>انزل مع الحبّة</p>
-    <div class="gfade" data-gfade aria-hidden="true"></div>
+    <div class="gfade" data-gfade aria-hidden="true"><p class="fw" data-fw>الحبّة جاهزة.</p></div>
   </div>
 </section>
 
@@ -260,7 +261,7 @@ Cine.hero=function(o){
   function initGL(){
     var THREE=window.THREE;if(!THREE)return;
     var r;try{r=new THREE.WebGLRenderer({canvas:canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false})}catch(e){return}
-    var QL=[Math.min(devicePixelRatio||1,coarse?1.25:1.5),1,.75],qi=0,DPR=QL[0];
+    var QL=[Math.min(devicePixelRatio||1,o.maxDpr||(coarse?1.25:1.5)),1,.75],qi=0,DPR=QL[0];
     r.setPixelRatio(DPR);r.setSize(innerWidth,innerHeight,false);r.setClearColor(o.bg,1);
     var scene=new THREE.Scene();if(o.fog)scene.fog=new THREE.FogExp2(o.bg,o.fog);
     var cam=new THREE.PerspectiveCamera(coarse?(o.fov||58)+8:(o.fov||58),innerWidth/innerHeight,.1,o.far||160);
@@ -298,33 +299,33 @@ var C=Cine,$=C.$,$$=C.$$,ss=C.ss,clamp=C.clamp,coarse=C.coarse,reduce=C.reduce,h
 C.nav(5.9);C.anchors();
 function mix(a,b,t){return a+(b-a)*t}
 var big=$('[data-big]'),sub=$('[data-sub]'),hint=$('[data-hint]'),gf=$('[data-gfade]'),hud=$('[data-hud]'),stg=$('[data-stage]'),tmp=$('[data-temp]');
-var lastS='',lastT='';
-var NB=coarse?220:400;
+var lastS='',lastT='',fw=$('[data-fw]');
+var NB=coarse?150:220;
 var STOPS=[[0,.50,.57,.31],[.18,.50,.57,.31],[.34,.73,.62,.35],[.5,.42,.25,.11],[.72,.24,.12,.06],[1,.12,.055,.03]];
 function roastCol(t,o){for(var i=1;i<STOPS.length;i++){if(t<=STOPS[i][0]){var a=STOPS[i-1],b=STOPS[i],u=(t-a[0])/(b[0]-a[0]);u=u*u*(3-2*u);o.setRGB(mix(a[1],b[1],u),mix(a[2],b[2],u),mix(a[3],b[3],u));return}}o.setRGB(.17,.08,.04)}
 var KP=[[0,0,4,34,0,0,0],[.3,24,6,17,0,0,0],[.55,4,1.5,12,0,0,-6],[.8,0,0,-1,0,0,-12],[1,0,0,-11,0,0,-22]];
 function cam(t,cm){var i=1;while(i<KP.length-1&&t>KP[i][0])i++;var a=KP[i-1],b=KP[i],u=ss(a[0],b[0],clamp(t,a[0],b[0]));
   cm.position.set(mix(a[1],b[1],u),mix(a[2],b[2],u),mix(a[3],b[3],u));cm.lookAt(mix(a[4],b[4],u),mix(a[5],b[5],u),mix(a[6],b[6],u))}
 var STG=[[.2,'أخضر · بنجفّف'],[.4,'أصفر · ريحة خبز'],[.52,'كراك أول!'],[.76,'بتتطوّر النكهة'],[2,'غامق وجاهز']];
-C.hero({tun:$('.tun'),canvas:$('#gl'),bg:0x140b07,fog:.018,fov:60,far:140,fonts:['700 60px "ElMessiri"'],glyphs:'فجر',
+C.hero({tun:$('.tun'),canvas:$('#gl'),maxDpr:coarse?1:1.1,bg:0x140b07,fog:.018,fov:60,far:140,fonts:['700 60px "ElMessiri"'],glyphs:'فجر',
  overlay:function(p){var t=ss(0,.07,p);big.style.opacity=(1-t).toFixed(3);big.style.transform='scale('+(1+t*.9).toFixed(3)+') translateZ(0)';sub.style.opacity=(1-ss(0,.04,p)).toFixed(3);hint.style.opacity=(1-ss(0,.03,p)).toFixed(3);
   hud.style.opacity=(ss(.05,.12,p)*(1-ss(.88,.96,p))).toFixed(3);
   var T=ar(Math.round(25+ss(0,1,p)*190))+'°';if(T!==lastT){lastT=T;tmp.textContent=T}
   var s='';for(var i=0;i<STG.length;i++){if(p<STG[i][0]){s=STG[i][1];break}}if(s!==lastS){lastS=s;stg.textContent=s}
-  gf.style.opacity=ss(.93,.995,p).toFixed(3)},
+  gf.style.opacity=ss(.9,.975,p).toFixed(3);fw.style.opacity=ss(.94,.98,p).toFixed(3);fw.style.transform='translateY('+((1-ss(.93,1,p))*60).toFixed(1)+'px) scale('+(.9+ss(.9,1,p)*.15).toFixed(3)+') translateZ(0)'},
  build:function(x){
   var T=x.THREE,scene=x.scene,i;
   scene.add(new T.AmbientLight(0xffe8cc,.42));
   var key=new T.DirectionalLight(0xffe0b8,.7);key.position.set(6,10,12);scene.add(key);
-  var fire=new T.PointLight(0xff7a2a,.8,22);fire.position.set(0,-9,2);scene.add(fire);
+  scene.add(new T.HemisphereLight(0xffb070,0x1a0c05,.35));
   // bean
-  var geo=new T.SphereGeometry(1,8,6),ps=geo.attributes.position;
+  var geo=new T.SphereGeometry(1,7,5),ps=geo.attributes.position;
   for(i=0;i<ps.count;i++){var px=ps.getX(i),py=ps.getY(i),pz=ps.getZ(i),g=Math.abs(pz),k=g<.2?.88+g*.6:1;ps.setXYZ(i,px*k,py*k*.62,pz*k*.74)}
   geo.computeVertexNormals();
   var mat=new T.MeshLambertMaterial({color:0x7f9150}),bm=new T.InstancedMesh(geo,mat,NB);
   var d=new T.Object3D(),col=new T.Color(),B=[];
   for(i=0;i<NB;i++){
-    var R=1.6+Math.pow(Math.random(),.7)*6.2,b={R:R,th:Math.random()*6.283,w:(.25+(8-R)*.07)*(Math.random()<.5?1:1)*(.7+Math.random()*.6),z:(Math.random()-.5)*14.4,s:.3+Math.random()*.16,rx:Math.random()*6,ry:Math.random()*6,sp:(Math.random()-.5)*3,j:Math.random()};
+    var R=2.6+Math.pow(Math.random(),.7)*5.4,b={R:R,th:Math.random()*6.283,w:(.25+(8-R)*.07)*(Math.random()<.5?1:1)*(.7+Math.random()*.6),z:(Math.random()-.5)*14.4,s:.27+Math.random()*.13,rx:Math.random()*6,ry:Math.random()*6,sp:(Math.random()-.5)*3,j:Math.random()};
     B.push(b);var m=.78+Math.random()*.34;col.setRGB(m,m,m);bm.setColorAt(i,col)}
   bm.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(bm);
   // drum
@@ -338,7 +339,7 @@ C.hero({tun:$('.tun'),canvas:$('#gl'),bg:0x140b07,fog:.018,fov:60,far:140,fonts:
   var gm=new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:0});
   var glow=new T.Mesh(new T.PlaneGeometry(70,70),gm);glow.position.z=-24;scene.add(glow);
   // sparks
-  var SN=coarse?90:180,pa=new Float32Array(SN*3),sd=new Float32Array(SN);
+  var SN=coarse?60:110,pa=new Float32Array(SN*3),sd=new Float32Array(SN);
   for(i=0;i<SN;i++){var aa=Math.random()*6.283,rr=Math.random()*8;pa[i*3]=Math.cos(aa)*rr;pa[i*3+1]=Math.sin(aa)*rr;pa[i*3+2]=(Math.random()-.5)*20;sd[i]=Math.random()}
   var pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pa,3));pg.setAttribute('aSeed',new T.BufferAttribute(sd,1));
   var sm=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uPx:{value:x.DPR*(coarse?1.5:2.2)}},
@@ -351,7 +352,7 @@ C.hero({tun:$('.tun'),canvas:$('#gl'),bg:0x140b07,fog:.018,fov:60,far:140,fonts:
     var t=clamp(e,0,1);cam(t,cm);cm.position.x+=mx*.8;cm.position.y-=my*.5;
     roastCol(t,tc);mat.color.copy(tc);
     drum.rotation.z-=dt*(.25+t*1.1);
-    fire.intensity=.65+Math.sin(acc*9)*.15+Math.sin(acc*23)*.08;
+    
     var pop=Math.exp(-Math.pow((t-.5)/.035,2)),sp=1+t*1.6;
     for(var k=0;k<NB;k++){var b=B[k],th=b.th+acc*b.w*sp,r=b.R+pop*Math.sin(b.j*40+acc*30)*.7;
       d.position.set(Math.cos(th)*r,Math.sin(th)*r*.92,b.z+Math.sin(acc*.7+b.j*9)*.4+pop*Math.sin(b.j*77)*.9);

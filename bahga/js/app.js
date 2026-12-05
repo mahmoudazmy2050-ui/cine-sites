@@ -1,7 +1,7 @@
 /* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
-var V = '7';
+var V = '8';
 var $ = function (s) { return document.querySelector(s); };
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }
@@ -309,7 +309,7 @@ function initGL() {
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.font = font; x.fillStyle = col; x.fillText(txt, w / 2, h / 2);
     var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t;
   }
-  var labelsFor = [];
+  var labelsFor = [], labelsOn = false;
   function mkLabels() {
     var tl = label('الشاشة', 512, 128, '800 64px Cairo, sans-serif', '#9eeaff');
     var bar = new T.Mesh(new T.PlaneGeometry(10, 2.5), new T.MeshBasicMaterial({ map: tl, transparent: true, depthWrite: false }));
@@ -319,6 +319,7 @@ function initGL() {
       var sp = new T.Sprite(new T.SpriteMaterial({ map: label(ROWL[r], 64, 64, '800 40px Cairo, sans-serif', '#9eeaff'), transparent: true, depthWrite: false }));
       sp.scale.set(0.8, 0.8, 1); sp.position.set(sg * 8.35, r * RISE + 0.9, Z0 + r * RD); scene.add(sp); labelsFor.push(sp);
     });
+    labelsFor.forEach(function (o) { o.visible = labelsOn; });
   }
 
   /* ---- real cinema seat geometry: rounded, cupped cushion, tilted back, headrest, armrests ---- */
@@ -475,14 +476,14 @@ function initGL() {
   var DR = { v: 1 };
   GL.to = function (name) {
     gs().to(screenMat.color, { r: 0.69, g: 0.67, b: 0.64, duration: 0.8 });
-    showTitle = name === 'pick'; GL.paintSeats();
+    showTitle = name === 'pick'; labelsOn = false; labelsFor.forEach(function (o) { o.visible = false; }); GL.paintSeats();
     var c = stateCam(name), pk = name === 'pick';
     S.view = 'map'; halo.visible = seatLed.visible = selLight.visible = true; setArches(name === 'pick');
     fly(c, name === 'hero' ? 2.2 : 1.8, null, null, 'power2.inOut', pk ? 0.6 : 1, name);
   };
   GL.dive = function () {
     showTitle = true; GL.paintSeats();
-    labelsFor.forEach(function (o) { o.visible = true; });
+    labelsOn = true; labelsFor.forEach(function (o) { o.visible = true; });
     gs().to(screenMat.color, { r: 0.69, g: 0.67, b: 0.64, duration: 0.8 });
     var map = stateCam('map'), A = camera.position.clone();
     var pos = [new T.Vector3(0, 11, 26), new T.Vector3(0, 7.5, 17), new T.Vector3(0, 5.2, 10.5), new T.Vector3(0, 6.5, 14)];
@@ -494,7 +495,7 @@ function initGL() {
   GL.toSeat = function (s) {
     gs().to(screenMat.color, { r: 0.4, g: 0.38, b: 0.36, duration: 0.8 });
     var a = aspect(), eye = new T.Vector3(s.x, s.y + 1.62, s.z + 0.55);
-    setArches(false); labelsFor.forEach(function (o) { o.visible = false; }); var sd = new T.Vector3(0, 3.3, 0); halo.visible = false; seatLed.visible = false; selLight.visible = false; GL.paintSeats();
+    setArches(false); labelsOn = false; labelsFor.forEach(function (o) { o.visible = false; }); var sd = new T.Vector3(0, 3.3, 0); halo.visible = false; seatLed.visible = false; selLight.visible = false; GL.paintSeats();
     fly({ pos: eye, look: sd, fov: a < 0.9 ? 74 : 62 }, 1.7, null, null, 'power3.inOut', 0, 'seat');
   };
 

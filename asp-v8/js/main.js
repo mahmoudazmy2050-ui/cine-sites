@@ -214,7 +214,7 @@ function initGL(){
     fa+=dt;fn++;if(fn>=20){var av=fa/fn;fa=0;fn=0;if(av>.021&&PRs>.75){PRs=Math.max(.7,PRs-.15);renderer.setPixelRatio(PRs);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}}
     smx+=(mx-smx)*.05;smy+=(my-smy)*.05;
     var e0=sm(P/SEG0),dv=S.dive;
-    world.position.x=baseX*(1-e0);world.position.y=mobile?1.55*(1-e0):0;
+    world.position.x=baseX*(1-e0);world.position.y=mobile?(1.55+.25+Math.max(0,Math.min(300,800-innerHeight))*.006)*(1-e0):0;
     world.scale.setScalar((baseS+(1-baseS)*e0)*(.55+.45*intro.v));
     rig.rotation.y=S.yaw+Math.sin(t*.4)*.05*(1-dv)+smx*.2*(1-dv)+(1-intro.v)*3.4;
     rig.rotation.x=smy*.08*(1-dv);tilt.rotation.x=.2*(1-dv);

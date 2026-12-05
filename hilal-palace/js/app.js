@@ -1,7 +1,7 @@
 /* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
-var V = '2';
+var V = '3';
 var $ = function (s) { return document.querySelector(s); };
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }
@@ -395,7 +395,7 @@ function initGL() {
     var P = new T.Vector3(0, 0, 0);
     if (name === 'hero' || name === 'ticket') { var ha = aspect() < 0.9; return fit(new T.Vector3(0, ha ? 2.6 : 3, 12.5), new T.Vector3(0, 0.62, 0.78), ha ? 54 : 42, ha ? 9.5 : 16, ha ? 12 : 9.5); }
     if (name === 'pick') { var pa = aspect() < 0.9; return fit(new T.Vector3(0, 5.2, 4), new T.Vector3(0, 0.28, 1), pa ? 62 : 50, pa ? 10.5 : 12.5, 8); }
-    if (name === 'map') { var ma = aspect() < 0.9; return fit(new T.Vector3(0, 0.9, ma ? 16.6 : 17), new T.Vector3(0, ma ? 0.95 : 0.8, ma ? 0.45 : 0.62), 46, ma ? 7.9 : 10.5, ma ? 6.6 : 7.2); }
+    if (name === 'map') { var ma = aspect() < 0.9; return fit(new T.Vector3(0, 0.9, ma ? 16.6 : 17), new T.Vector3(0, ma ? 1.0 : 0.8, ma ? 0.34 : 0.62), 46, ma ? 7.9 : 10.5, ma ? 6.6 : 7.2); }
     return fit(new T.Vector3(0, 0, 15), new T.Vector3(0, 1, 0.1), 42, 17.5, 17);
   }
   function panelOffset() {
@@ -436,6 +436,7 @@ function initGL() {
     fly(c, name === 'hero' ? 2.2 : 1.8, null, null, 'power2.inOut', pk ? 0.6 : 1, name);
   };
   GL.dive = function () {
+    labelsFor.forEach(function (o) { o.visible = true; });
     gs().to(screenMat.color, { r: 0.69, g: 0.67, b: 0.64, duration: 0.8 });
     var map = stateCam('map'), A = camera.position.clone();
     var pos = [new T.Vector3(0, 11, 26), new T.Vector3(0, 7.5, 17), new T.Vector3(0, 5.2, 10.5), new T.Vector3(0, 6.5, 14)];
@@ -443,11 +444,11 @@ function initGL() {
     setArches(true); fly(map, 3.4, pos, lk, 'power2.inOut', 0.3, 'map');
     gs().delayedCall(3.3, function () { if (S.step === 'seat') setArches(false); });
   };
-  GL.toMap = function () { gs().to(screenMat.color, { r: 0.69, g: 0.67, b: 0.64, duration: 0.8 }); setArches(false); var c = stateCam('map'); fly(c, 1.3, null, null, 'power3.inOut', 0.3, 'map'); };
+  GL.toMap = function () { labelsFor.forEach(function (o) { o.visible = true; }); gs().to(screenMat.color, { r: 0.69, g: 0.67, b: 0.64, duration: 0.8 }); setArches(false); var c = stateCam('map'); fly(c, 1.3, null, null, 'power3.inOut', 0.3, 'map'); };
   GL.toSeat = function (s) {
     gs().to(screenMat.color, { r: 0.4, g: 0.38, b: 0.36, duration: 0.8 });
     var a = aspect(), eye = new T.Vector3(s.x, s.y + 1.12, s.z + 0.05);
-    setArches(false); var sd = new T.Vector3(0, 3.7, 0);
+    setArches(false); labelsFor.forEach(function (o) { o.visible = false; }); var sd = new T.Vector3(0, 3.7, 0);
     fly({ pos: eye, look: sd, fov: a < 0.9 ? 74 : 62 }, 1.7, null, null, 'power3.inOut', 0, 'seat');
   };
 

@@ -1,7 +1,7 @@
 /* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
-var V = '6';
+var V = '7';
 var $ = function (s) { return document.querySelector(s); };
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }
@@ -69,7 +69,7 @@ function toast(msg) {
 }
 var gs = function () { return window.gsap; };
 function showPanel(id) {
-  ['p-hero', 'p-pick', 'p-seat', 'p-ticket'].forEach(function (p) { $('#' + p).hidden = p !== id; });
+  ['p-pick', 'p-seat', 'p-ticket'].forEach(function (p) { $('#' + p).hidden = p !== id; });
   var el = $('#' + id);
   if (gs()) gs().fromTo(el, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' });
 }
@@ -177,13 +177,13 @@ function flatGrid() {
 }
 
 /* ---------- flow ---------- */
-var order = ['hero', 'pick', 'seat', 'ticket'];
+var order = ['pick', 'seat', 'ticket'];
 function go(step, opts) {
   opts = opts || {};
+  if (step === 'hero') step = 'pick';
   S.step = step;
   document.body.className = 'is-' + step;
-  $('#back').hidden = step === 'hero';
-  if (step === 'hero') { showPanel('p-hero'); setSteps(0); if (S.gl) GL.to('hero'); }
+  $('#back').hidden = step === 'pick';
   if (step === 'pick') { showPanel('p-pick'); setSteps(S.film >= 0 ? 2 : 1); if (S.gl) GL.to('pick'); }
   if (step === 'seat') {
     genTaken(); S.sel = S.sel.filter(function (i) { return !S.taken[i]; });
@@ -224,7 +224,6 @@ function buildTickets() {
 }
 
 function bind() {
-  $('#start').onclick = function () { go('pick'); };
   $('#logo').onclick = function (e) { e.preventDefault(); S.sel = []; go('hero'); };
   $('#enter').onclick = function () { go('seat'); };
   $('#confirm').onclick = function () { if (S.sel.length) go('ticket'); };
@@ -446,7 +445,7 @@ function initGL() {
   function panelOffset() {
     var el = document.querySelector('.panel:not([hidden])');
     if (!el || S.view === 'seat' && S.step === 'seat') return { x: 0, y: innerWidth < 900 ? (el ? el.offsetHeight * 0.3 : 0) : 0 };
-    if (innerWidth >= 900) return { x: (el.offsetWidth + (el.id === 'p-hero' ? 0 : 56)) * 0.5, y: 0 };
+    if (innerWidth >= 900) return { x: (el.offsetWidth + (56)) * 0.5, y: 0 };
     return { x: 0, y: Math.min(el.offsetHeight, innerHeight * 0.62) * 0.5 };
   }
   function applyVO() { camera.setViewOffset(innerWidth, innerHeight, vo.x, vo.y, innerWidth, innerHeight); }
@@ -548,11 +547,11 @@ function initGL() {
     camera.updateProjectionMatrix(); applyVO();
   }
   window.addEventListener('resize', resize);
-  var c0 = stateCam('hero'); setCam(c0); lastPos.copy(camera.position);
+  var c0 = stateCam('pick'); showTitle = true; setArches(true); setCam(c0); lastPos.copy(camera.position);
   var tp0 = panelOffset(); vo.x = tp0.x; vo.y = tp0.y; applyVO();
   /* hero entrance: start high, settle */
   camera.position.y += 14; camera.position.z += 8; camera.updateMatrixWorld();
-  fly(c0, 2.8, null, null, 'power3.out', 1, 'hero');
+  fly(c0, 2.8, null, null, 'power3.out', 0.6, 'pick');
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 100px Cairo'), document.fonts.load('600 30px Cairo')]).then(function () { drawScreen(t0); });
   drawScreen(0); loop();
   GL.renderer = renderer; GL.camera = camera;
@@ -561,9 +560,10 @@ function initGL() {
 /* ---------- boot ---------- */
 function boot() {
   bind(); buildPick();
-  var hero = document.querySelectorAll('#p-hero .ln, #p-hero .eyebrow, #p-hero .cta, #p-hero .demo-note');
+  var hero = document.querySelectorAll('#p-pick .brand-h, #p-pick .lead2, #p-pick h2, #p-pick .rail, #p-pick .when, #p-pick .cta');
   function start3d() {
     try { initGL(); S.gl = true; } catch (e) { S.gl = false; if (window.console) console.warn('3D unavailable, using flat seat map', e); }
+    pickFilm(0); setSteps(2);
     if (gs()) gs().from(hero, { y: 28, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.15 });
   }
   if (document.readyState === 'complete') start3d(); else window.addEventListener('load', start3d);

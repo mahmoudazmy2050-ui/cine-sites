@@ -1,7 +1,7 @@
 /* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
-var V = '1';
+var V = '2';
 var $ = function (s) { return document.querySelector(s); };
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }

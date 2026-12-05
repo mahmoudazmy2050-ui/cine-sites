@@ -1,4 +1,4 @@
-/* قصر الهلال - cinema booking concept. Front-end demo only. */
+/* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
 var V = '1';
@@ -89,7 +89,7 @@ function posterSVG(f, big) {
     '<rect x="10" y="10" width="280" height="420" fill="none" stroke="' + f.c2 + '" stroke-width="2"/><rect x="16" y="16" width="268" height="408" fill="none" stroke="' + f.c2 + '" stroke-opacity=".5"/>' +
     '<text x="150" y="360" text-anchor="middle" font-family="Reem Kufi,serif" font-weight="700" font-size="40" fill="#f3e6c8" direction="rtl">' + f.t + '</text>' +
     '<text x="150" y="392" text-anchor="middle" font-family="Cairo,sans-serif" font-size="14" fill="' + f.c2 + '" direction="rtl">' + f.g + '</text>' +
-    '<text x="150" y="50" text-anchor="middle" font-family="Reem Kufi,serif" font-size="14" fill="' + f.c2 + '" direction="rtl">قصر الهلال تقدم</text></svg>';
+    '<text x="150" y="50" text-anchor="middle" font-family="Reem Kufi,serif" font-size="14" fill="' + f.c2 + '" direction="rtl">سينما بهجة تقدم</text></svg>';
 }
 
 /* ---------- build pick UI ---------- */
@@ -201,10 +201,10 @@ function buildTickets() {
   var f = FILMS[S.film], t = TIMES[S.time], d = DAYS[S.day];
   var rnd = rng(Date.now() % 100000), serial = 'HP-' + Math.floor(100000 + rnd() * 899999);
   var until = Date.now() + 10 * 60 * 1000;
-  try { localStorage.setItem('hilal_hold_v1', JSON.stringify({ film: f.t, time: t.l, seats: S.sel, until: until })); } catch (e) {}
+  try { localStorage.setItem('bahga_hold_v1', JSON.stringify({ film: f.t, time: t.l, seats: S.sel, until: until })); } catch (e) {}
   $('#tickets').innerHTML = S.sel.map(function (i, n) {
     var s = S.seats[i];
-    return '<article class="tk"><div class="main"><div class="brand">قصر الهلال</div><div class="title">' + f.t + '</div><div class="gen">' + f.g + '</div>' +
+    return '<article class="tk"><div class="main"><div class="brand">سينما بهجة</div><div class="title">' + f.t + '</div><div class="gen">' + f.g + '</div>' +
       '<div class="grid"><div><small>اليوم</small><b>' + d.n + '</b></div><div><small>الميعاد</small><b>' + t.l + '</b></div><div><small>الصف</small><b>' + ROWL[s.r] + '</b></div><div><small>الكرسي</small><b>' + ar(s.c + 1) + '</b></div></div></div>' +
       '<div class="perf"></div><div class="stub"><div class="adm"><span>تُقبل لفرد واحد</span><b>' + ar(seatPrice(s)) + ' ج.م</b></div><div><div class="bar"></div><div class="no">' + serial + '-' + (n + 1) + '</div></div></div></article>';
   }).join('');
@@ -253,9 +253,9 @@ function initGL() {
 
   var GOLD = new T.Color(0xe3b04b);
   /* lights */
-  scene.add(new T.HemisphereLight(0xffd2a0, 0x2a0a14, 0.75));
-  var pl = new T.PointLight(0xffe2b8, 900, 0, 2); pl.position.set(0, 7, 6); scene.add(pl);
-  var pl2 = new T.PointLight(0xff9a5a, 500, 0, 2); pl2.position.set(0, 10, 20); scene.add(pl2);
+  scene.add(new T.HemisphereLight(0xffd2a0, 0x2a0a14, 0.55));
+  var pl = new T.PointLight(0xffe2b8, 700, 0, 2); pl.position.set(0, 7, 6); scene.add(pl);
+  var pl2 = new T.PointLight(0xff9a5a, 260, 0, 2); pl2.position.set(0, 10, 20); scene.add(pl2);
 
   /* floor + steps */
   var carpet = new T.MeshLambertMaterial({ color: 0x3a0c18 });
@@ -264,7 +264,8 @@ function initGL() {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, 10); scene.add(floor);
   for (var r = 0; r < ROWS; r++) {
     var y = r * RISE, zc = Z0 + r * RD - 0.3;
-    var st = new T.Mesh(new T.BoxGeometry(17.5, y + 0.15, RD), carpet); st.position.set(0, (y + 0.15) / 2 - 0.02, Z0 + r * RD + 0.1); scene.add(st);
+    var fall = 0.45 + 1.1 * Math.exp(-r / 4.2);
+    var st = new T.Mesh(new T.BoxGeometry(17.5, y + 0.15, RD), new T.MeshLambertMaterial({ color: new T.Color(0.2 * fall, 0.045 * fall, 0.08 * fall) })); st.position.set(0, (y + 0.15) / 2 - 0.02, Z0 + r * RD + 0.1); scene.add(st);
     var sp = new T.Mesh(new T.BoxGeometry(17.5, 0.04, 0.05), strip); sp.position.set(0, y + 0.16, Z0 + r * RD - RD / 2 + 0.1); scene.add(sp);
   }
   /* aisle glow strips */
@@ -275,21 +276,21 @@ function initGL() {
   /* screen */
   var sc = document.createElement('canvas'); sc.width = 1024; sc.height = 428; var sx = sc.getContext('2d');
   var tex = new T.CanvasTexture(sc); tex.colorSpace = T.SRGBColorSpace;
-  var screen = new T.Mesh(new T.PlaneGeometry(18, 7.53), new T.MeshBasicMaterial({ map: tex, toneMapped: false })); screen.position.set(0, 5.9, 0); scene.add(screen);
+  var screenMat = new T.MeshBasicMaterial({ map: tex, toneMapped: false, color: 0xb0aaa4 }); var screen = new T.Mesh(new T.PlaneGeometry(18, 7.53), screenMat); screen.position.set(0, 5.9, 0); scene.add(screen);
   var frame = new T.Mesh(new T.BoxGeometry(18.6, 8.2, 0.3), new T.MeshLambertMaterial({ color: 0x1a0a08, emissive: 0x3a2508 })); frame.position.set(0, 5.9, -0.22); scene.add(frame);
-  var gl1 = new T.Mesh(new T.PlaneGeometry(26, 14), new T.MeshBasicMaterial({ color: 0xffc86a, transparent: true, opacity: 0.1, blending: T.AdditiveBlending, depthWrite: false })); gl1.position.set(0, 6, 0.3); scene.add(gl1);
+  var gl1 = new T.Mesh(new T.PlaneGeometry(26, 14), new T.MeshBasicMaterial({ color: 0xffc86a, transparent: true, opacity: 0.05, blending: T.AdditiveBlending, depthWrite: false })); gl1.position.set(0, 6, 0.3); scene.add(gl1);
   /* proscenium: gold arch + curtains */
-  var gm = new T.MeshLambertMaterial({ color: 0xe3b04b, emissive: 0x7a5410 });
+  var gm = new T.MeshLambertMaterial({ color: 0xc89a3e, emissive: 0x3a2808 });
   var arch = new T.Mesh(new T.TorusGeometry(12.5, 0.45, 10, 60, Math.PI), gm); arch.position.set(0, 3, 0.4); scene.add(arch);
   var arch2 = new T.Mesh(new T.TorusGeometry(11.2, 0.18, 8, 60, Math.PI), gm); arch2.position.set(0, 3, 0.6); scene.add(arch2);
   [-1, 1].forEach(function (sg) {
     var g = new T.PlaneGeometry(4.4, 11, 24, 1), p = g.attributes.position;
     for (var i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 3.2) * 0.35);
     g.computeVertexNormals();
-    var cur = new T.Mesh(g, new T.MeshLambertMaterial({ color: 0x8a1428, side: T.DoubleSide })); cur.position.set(sg * 11.2, 5.5, 0.15); scene.add(cur);
+    var cur = new T.Mesh(g, new T.MeshLambertMaterial({ color: 0x4a0d19, side: T.DoubleSide })); cur.position.set(sg * 11.2, 5.5, 0.15); scene.add(cur);
     var col = new T.Mesh(new T.BoxGeometry(0.5, 12, 0.5), gm); col.position.set(sg * 13.4, 6, 0.3); scene.add(col);
   });
-  var val = new T.Mesh(new T.BoxGeometry(26, 1.6, 0.6), new T.MeshLambertMaterial({ color: 0x7a1124 })); val.position.set(0, 10.8, 0.2); scene.add(val);
+  var val = new T.Mesh(new T.BoxGeometry(26, 1.6, 0.6), new T.MeshLambertMaterial({ color: 0x3d0a15 })); val.position.set(0, 10.8, 0.2); scene.add(val);
   var vtr = new T.Mesh(new T.BoxGeometry(26, 0.12, 0.7), gm); vtr.position.set(0, 10, 0.25); scene.add(vtr);
 
   /* side walls with gold fins and sconces */
@@ -303,9 +304,6 @@ function initGL() {
     }
   });
     var booth = new T.Mesh(new T.BoxGeometry(1.4, 0.8, 0.2), new T.MeshBasicMaterial({ color: 0xfff1c8 })); booth.position.set(0, 11, 31.7); scene.add(booth); booth.visible = false;
-  /* projector beam */
-  var beamLen = 31.7, beam = new T.Mesh(new T.ConeGeometry(9, beamLen, 24, 1, true), new T.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: 0.045, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
-  beam.position.set(0, 8.5, beamLen / 2); beam.rotation.x = -Math.PI / 2 - 0.0; beam.scale.set(1, 1, 0.45); scene.add(beam);
   /* gold arches the camera dives through */
   var arches = [];
   function setArches(v) { arches.forEach(function (o) { o.visible = v; }); }
@@ -313,6 +311,23 @@ function initGL() {
     var z = 6 + a * 4.6, ar1 = new T.Mesh(new T.TorusGeometry(13.4, 0.16, 8, 64, Math.PI), gm); ar1.position.set(0, 0, z); scene.add(ar1);
     var lt = new T.Mesh(new T.TorusGeometry(13.4, 0.05, 6, 64, Math.PI), new T.MeshBasicMaterial({ color: 0xfff0c0 })); lt.position.set(0, -0.1, z + 0.2); scene.add(lt);
     arches.push(ar1, lt);
+  }
+  /* floor label + row letters */
+  function label(txt, w, h, font, col) {
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var x = cv.getContext('2d');
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.font = font; x.fillStyle = col; x.fillText(txt, w / 2, h / 2);
+    var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t;
+  }
+  var labelsFor = [];
+  function mkLabels() {
+    var tl = label('الشاشة', 512, 128, '700 70px "Reem Kufi", serif', '#f6d58a');
+    var bar = new T.Mesh(new T.PlaneGeometry(10, 2.5), new T.MeshBasicMaterial({ map: tl, transparent: true, depthWrite: false }));
+    bar.rotation.x = -Math.PI / 2; bar.position.set(0, 0.08, 9.0); scene.add(bar); labelsFor.push(bar);
+    var glow = new T.Mesh(new T.PlaneGeometry(17.5, 0.12), new T.MeshBasicMaterial({ color: 0xffd36a })); glow.rotation.x = -Math.PI / 2; glow.position.set(0, 0.09, 10.2); scene.add(glow);
+    for (var r = 0; r < ROWS; r++) [-1, 1].forEach(function (sg) {
+      var sp = new T.Sprite(new T.SpriteMaterial({ map: label(ROWL[r], 64, 64, '700 44px "Reem Kufi", serif', '#f6d58a'), transparent: true, depthWrite: false }));
+      sp.scale.set(0.8, 0.8, 1); sp.position.set(sg * 8.35, r * RISE + 0.9, Z0 + r * RD); scene.add(sp); labelsFor.push(sp);
+    });
   }
   /* seats */
   var N = S.seats.length;
@@ -330,10 +345,10 @@ function initGL() {
   var col = new T.Color(), hover = -1;
   GL.paintSeats = function () {
     S.seats.forEach(function (s) {
-      var c = ZONES[s.zone].col;
+      var c = ZONES[s.zone].col, lf = 0.55 + 0.85 * Math.exp(-s.r / 4.5);
       if (S.taken[s.i]) col.setRGB(0.1, 0.08, 0.09);
       else if (S.sel.indexOf(s.i) >= 0) col.setRGB(2.6, 1.8, 0.5);
-      else col.setRGB(c[0] * 1.2, c[1] * 1.2, c[2] * 1.2);
+      else col.setRGB(c[0] * 1.25 * lf, c[1] * 1.25 * lf, c[2] * 1.25 * lf);
       if (hover === s.i && !S.taken[s.i]) col.multiplyScalar(1.6);
       seatBase.setColorAt(s.i, col); seatBack.setColorAt(s.i, col);
     });
@@ -348,6 +363,7 @@ function initGL() {
     heads.count = n; heads.instanceMatrix.needsUpdate = true; GL.paintSeats();
   };
   GL.setTaken();
+  mkLabels(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { labelsFor.forEach(function (o) { scene.remove(o); }); labelsFor.length = 0; mkLabels(); });
 
   /* screen drawing */
   var film = FILMS[0], t0 = 0;
@@ -361,11 +377,10 @@ function initGL() {
     sx.textAlign = 'center'; sx.direction = 'rtl'; sx.fillStyle = '#f3e6c8';
     sx.font = '700 120px "Reem Kufi", serif'; sx.fillText(f.t, w / 2, h * 0.58);
     sx.font = '600 34px Cairo, sans-serif'; sx.fillStyle = f.c2; sx.fillText(f.g, w / 2, h * 0.58 + 58);
-    sx.font = '700 26px "Reem Kufi", serif'; sx.fillText(i18() , w / 2, 78);
     var sh = (time * 0.35 % 2) - 0.5; var lg = sx.createLinearGradient(sh * w - 120, 0, sh * w + 120, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,.12)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); sx.fillStyle = lg; sx.fillRect(0, 0, w, h);
     tex.needsUpdate = true;
   }
-  function i18() { return 'قصر الهلال تقدم'; }
+  function i18() { return 'سينما بهجة تقدم'; }
   GL.setFilm = function (f) { film = f; drawScreen(t0); };
 
   /* camera states */
@@ -378,9 +393,9 @@ function initGL() {
   }
   function stateCam(name) {
     var P = new T.Vector3(0, 0, 0);
-    if (name === 'hero' || name === 'ticket') return fit(new T.Vector3(0, 2, 13.5), new T.Vector3(0, 1, 0.1), 44, 17.5, 19.5);
+    if (name === 'hero' || name === 'ticket') { var ha = aspect() < 0.9; return fit(new T.Vector3(0, ha ? 2.6 : 3, 12.5), new T.Vector3(0, 0.62, 0.78), ha ? 54 : 42, ha ? 9.5 : 16, ha ? 12 : 9.5); }
     if (name === 'pick') { var pa = aspect() < 0.9; return fit(new T.Vector3(0, 5.2, 4), new T.Vector3(0, 0.28, 1), pa ? 62 : 50, pa ? 10.5 : 12.5, 8); }
-    if (name === 'map') return fit(new T.Vector3(0, 0.6, 17), new T.Vector3(0, 0.95, 0.55), 46, 12, 8.4);
+    if (name === 'map') { var ma = aspect() < 0.9; return fit(new T.Vector3(0, 0.9, ma ? 16.6 : 17), new T.Vector3(0, ma ? 0.95 : 0.8, ma ? 0.45 : 0.62), 46, ma ? 7.9 : 10.5, ma ? 6.6 : 7.2); }
     return fit(new T.Vector3(0, 0, 15), new T.Vector3(0, 1, 0.1), 42, 17.5, 17);
   }
   function panelOffset() {
@@ -415,22 +430,25 @@ function initGL() {
   }
   var DR = { v: 1 };
   GL.to = function (name) {
+    gs().to(screenMat.color, { r: 0.69, g: 0.67, b: 0.64, duration: 0.8 });
     var c = stateCam(name), pk = name === 'pick';
-    S.view = 'map'; setArches(true);
+    S.view = 'map'; setArches(name === 'pick');
     fly(c, name === 'hero' ? 2.2 : 1.8, null, null, 'power2.inOut', pk ? 0.6 : 1, name);
   };
   GL.dive = function () {
+    gs().to(screenMat.color, { r: 0.69, g: 0.67, b: 0.64, duration: 0.8 });
     var map = stateCam('map'), A = camera.position.clone();
     var pos = [new T.Vector3(0, 11, 26), new T.Vector3(0, 7.5, 17), new T.Vector3(0, 5.2, 10.5), new T.Vector3(0, 6.5, 14)];
     var lk = [new T.Vector3(0, 6, 0), new T.Vector3(0, 5.9, 0), new T.Vector3(0, 5.9, 0), new T.Vector3(0, 4, 8)];
     setArches(true); fly(map, 3.4, pos, lk, 'power2.inOut', 0.3, 'map');
     gs().delayedCall(3.3, function () { if (S.step === 'seat') setArches(false); });
   };
-  GL.toMap = function () { setArches(false); var c = stateCam('map'); fly(c, 1.3, null, null, 'power3.inOut', 0.3, 'map'); };
+  GL.toMap = function () { gs().to(screenMat.color, { r: 0.69, g: 0.67, b: 0.64, duration: 0.8 }); setArches(false); var c = stateCam('map'); fly(c, 1.3, null, null, 'power3.inOut', 0.3, 'map'); };
   GL.toSeat = function (s) {
+    gs().to(screenMat.color, { r: 0.4, g: 0.38, b: 0.36, duration: 0.8 });
     var a = aspect(), eye = new T.Vector3(s.x, s.y + 1.12, s.z + 0.05);
-    setArches(false); var sd = new T.Vector3(0, 4.6, 0);
-    fly({ pos: eye, look: sd, fov: a < 0.9 ? 78 : 62 }, 1.7, null, null, 'power3.inOut', 0, 'seat');
+    setArches(false); var sd = new T.Vector3(0, 3.7, 0);
+    fly({ pos: eye, look: sd, fov: a < 0.9 ? 74 : 62 }, 1.7, null, null, 'power3.inOut', 0, 'seat');
   };
 
   /* picking */
@@ -472,7 +490,6 @@ function initGL() {
     var bl = clamp((speed - 4) * 0.22, 0, 7), so = clamp((speed - 10) / 38, 0, 0.8);
     canvas.style.filter = bl > 0.3 ? 'blur(' + bl.toFixed(1) + 'px) brightness(' + (1 + so * 0.25).toFixed(2) + ')' : 'none';
     streaks.style.opacity = so.toFixed(2);
-    beam.material.opacity = 0.04 + Math.sin(t0 * 2.3) * 0.004;
     renderer.render(scene, camera);
   }
   function resize() {

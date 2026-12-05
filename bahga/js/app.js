@@ -1,7 +1,7 @@
 /* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
-var V = '11';
+var V = '12';
 var $ = function (s) { return document.querySelector(s); };
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }
@@ -111,9 +111,9 @@ function buildPick() {
   });
   $('#film-meta').innerHTML = '<span>اختار فيلم من فوق وشوفه على الشاشة الكبيرة.</span>';
   $('#legend').innerHTML = ZONES.map(function (z, i) {
-    var c = z.col.map(function (v) { return Math.round(clamp(v * 1.7, 0, 1) * 255); });
+    var c = z.col.map(function (v) { return Math.round(Math.pow(clamp(v * 1.0, 0, 1), 1 / 2.2) * 255); });
     return '<li><i style="background:rgb(' + c.join(',') + ')"></i>' + z.n + ' <b data-z="' + i + '"></b></li>';
-  }).join('') + '<li><i style="background:#2a2226"></i>محجوز</li><li><i style="background:#25d9ff"></i>اخترته</li>';
+  }).join('') + '<li><i style="background:rgb(55,60,67);border:1px solid #5a6676"></i>محجوز</li><li><i style="background:#25d9ff"></i>اخترته</li>';
 }
 function pickFilm(i) {
   S.film = i; var f = FILMS[i];
@@ -205,24 +205,22 @@ function buildTickets() {
   var rnd = rng(Date.now() % 100000), serial = 'HP-' + Math.floor(100000 + rnd() * 899999);
   var until = Date.now() + 10 * 60 * 1000;
   try { localStorage.setItem('bahga_hold_v1', JSON.stringify({ film: f.t, time: t.l, seats: S.sel, until: until })); } catch (e) {}
-  $('#tickets').innerHTML = S.sel.map(function (i, n) {
-    var s = S.seats[i];
-    return '<article class="tk"><div class="main"><div class="brand">سينما بهجة</div><div class="title">' + f.t + '</div><div class="gen">' + f.g + '</div>' +
-      '<div class="grid"><div><small>اليوم</small><b>' + d.n + '</b></div><div><small>الميعاد</small><b>' + t.l + '</b></div><div><small>الصف</small><b>' + ROWL[s.r] + '</b></div><div><small>الكرسي</small><b>' + ar(s.c + 1) + '</b></div></div></div>' +
-      '<div class="perf"></div><div class="stub"><div class="adm"><span>تُقبل لفرد واحد</span><b>' + ar(seatPrice(s)) + ' ج.م</b></div><div><div class="bar"></div><div class="no">' + serial + '-' + (n + 1) + '</div></div></div></article>';
-  }).join('');
+  var list = S.sel.slice().sort(function (x, y) { return x - y; }).map(function (i) { return S.seats[i]; });
+  var n = list.length, total = list.reduce(function (a, s) { return a + seatPrice(s); }, 0);
+  var rows = [], byRow = {};
+  list.forEach(function (s) { if (!byRow[s.r]) { byRow[s.r] = []; rows.push(s.r); } byRow[s.r].push(ar(s.c + 1)); });
+  var rowTxt = rows.map(function (r) { return ROWL[r]; }).join('، ');
+  var seatTxt = rows.length === 1 ? byRow[rows[0]].join(' و ') : rows.map(function (r) { return ROWL[r] + ' ' + byRow[r].join(' و '); }).join(' · ');
+  var adm = n === 1 ? 'تُقبل لفرد واحد' : n === 2 ? 'تُقبل لفردين' : 'تُقبل لـ ' + ar(n) + ' أفراد';
+  $('#tickets').innerHTML = '<article class="tk"><div class="main"><div class="brand">سينما بهجة</div><div class="title">' + f.t + '</div><div class="gen">' + f.g + '</div>' +
+    '<div class="grid"><div><small>اليوم</small><b>' + d.n + '</b></div><div><small>الميعاد</small><b>' + t.l + '</b></div><div><small>' + (rows.length > 1 ? 'الصفوف' : 'الصف') + '</small><b>' + rowTxt + '</b></div><div><small>' + (n > 1 ? 'الكراسي' : 'الكرسي') + '</small><b>' + seatTxt + '</b></div></div></div>' +
+    '<div class="perf"></div><div class="stub"><div class="adm"><span>' + adm + '</span><b>' + ar(total) + ' ج.م</b></div><div><div class="bar"></div><div class="no">' + serial + '</div></div></div></article>';
   var cards = document.querySelectorAll('.tk');
   if (gs()) {
     gs().to(cards, { opacity: 1, y: 0, rotate: 0, duration: 0.9, stagger: 0.15, ease: 'back.out(1.3)', delay: 0.5 });
     gs().to(document.querySelectorAll('.tk .stub'), { rotate: -3, y: 8, duration: 0.5, ease: 'power2.out', delay: 1.9, stagger: 0.15 });
   } else cards.forEach(function (c) { c.style.opacity = 1; c.style.transform = 'none'; });
-  clearInterval(buildTickets._h);
-  function tick() {
-    var left = Math.max(0, until - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
-    $('#hold').textContent = left ? 'الكراسي محجوزة لك ' + ar(m) + ':' + ar(('0' + s).slice(-2)) + ' دقيقة. ' + ar(S.sel.length) + ' تذكرة.' : 'انتهت مدة الحجز. اعمل حجز جديد.';
-    if (!left) clearInterval(buildTickets._h);
-  }
-  tick(); buildTickets._h = setInterval(tick, 1000);
+  $('#hold').textContent = (rows.length > 1 ? 'الكراسي: ' : 'الصف ' + rowTxt + '، الكراسي: ') + seatTxt + ' · ' + ar(n) + ' ' + (n === 1 ? 'تذكرة' : n === 2 ? 'تذكرتين' : 'تذاكر') + ' · الإجمالي ' + ar(total) + ' ج.م';
 }
 
 function bind() {
@@ -269,18 +267,19 @@ function initGL() {
     var y = r * RISE, fall = 0.8 + 0.5 * Math.exp(-r / 5);
     var st = new T.Mesh(new T.BoxGeometry(17.5, y + 0.15, RD), new T.MeshStandardMaterial({ color: new T.Color(0.018 * fall, 0.022 * fall, 0.03 * fall), roughness: 0.95 })); st.position.set(0, (y + 0.15) / 2 - 0.02, Z0 + r * RD + 0.1); scene.add(st);
     var sp = new T.Mesh(new T.BoxGeometry(17.5, 0.03, 0.03), ledStep); sp.position.set(0, y + 0.145, Z0 + r * RD - RD / 2 + 0.12); scene.add(sp);
-    var ai = new T.Mesh(new T.BoxGeometry(0.1, 0.02, 0.1), ledStep); ai.position.set(0, y + 0.145, Z0 + r * RD + 0.2); scene.add(ai);
   }
 
   /* screen */
   var sc = document.createElement('canvas'); sc.width = 1024; sc.height = 428; var sx = sc.getContext('2d');
   var tex = new T.CanvasTexture(sc); tex.colorSpace = T.SRGBColorSpace;
-  var screenMat = new T.MeshBasicMaterial({ map: tex, toneMapped: false, color: 0xb0aaa4 }); var screen = new T.Mesh(new T.PlaneGeometry(19, 7.95), screenMat); screen.position.set(0, 6, 0); scene.add(screen);
+  var screenMat = new T.MeshBasicMaterial({ map: tex, toneMapped: false, color: 0x9a948e }); var screen = new T.Mesh(new T.PlaneGeometry(19, 7.95), screenMat); screen.position.set(0, 6, 0); scene.add(screen);
   var frame = new T.Mesh(new T.BoxGeometry(19.3, 8.25, 0.3), new T.MeshStandardMaterial({ color: 0x050607, roughness: 0.5 })); frame.position.set(0, 6, -0.22); scene.add(frame);
   var ub = new T.Mesh(new T.BoxGeometry(19.3, 0.07, 0.1), accMat()); ub.position.set(0, 1.78, 0.02); scene.add(ub);
-  var glowM = new T.MeshBasicMaterial({ color: 0x4fb8ff, transparent: true, opacity: 0.07, blending: T.AdditiveBlending, depthWrite: false });
+  var glowM = new T.MeshBasicMaterial({ color: 0x4fb8ff, transparent: true, opacity: 0.025, blending: T.AdditiveBlending, depthWrite: false });
   var gl1 = new T.Mesh(new T.PlaneGeometry(28, 15), glowM); gl1.position.set(0, 6, 0.3); scene.add(gl1);
   var fg = new T.Mesh(new T.PlaneGeometry(26, 9), new T.MeshBasicMaterial({ color: 0x3aa0ff, transparent: true, opacity: 0.09, blending: T.AdditiveBlending, depthWrite: false })); fg.rotation.x = -Math.PI / 2; fg.position.set(0, 0.03, 5.5); scene.add(fg);
+
+  var scrLight = new T.PointLight(0x4fb8ff, 60, 30, 1.6); scrLight.position.set(0, 5.5, 3.2); scene.add(scrLight);
 
   /* side walls: acoustic slats + LED lines; ceiling */
   var wallBase = new T.MeshStandardMaterial({ color: 0x07090c, roughness: 1 });
@@ -318,7 +317,7 @@ function initGL() {
     var glow = new T.Mesh(new T.PlaneGeometry(17.5, 0.06), accMat()); glow.rotation.x = -Math.PI / 2; glow.position.set(0, 0.09, 10.2); scene.add(glow); labelsFor.push(glow);
     for (var r = 0; r < ROWS; r++) [-1, 1].forEach(function (sg) {
       var sp = new T.Sprite(new T.SpriteMaterial({ map: label(ROWL[r], 64, 64, '800 40px Cairo, sans-serif', '#9eeaff'), transparent: true, depthWrite: false }));
-      sp.scale.set(0.8, 0.8, 1); sp.position.set(sg * 8.35, r * RISE + 0.9, Z0 + r * RD); scene.add(sp); labelsFor.push(sp);
+      sp.scale.set(0.8, 0.8, 1); sp.position.set(sg * 7.7, r * RISE + 0.9, Z0 + r * RD); scene.add(sp); labelsFor.push(sp);
     });
     labelsFor.forEach(function (o) { o.visible = labelsOn; });
   }
@@ -521,7 +520,8 @@ function initGL() {
   function drawScreen(time) {
     var f = film, tt = time - clipT0, inHome = S.step === 'pick';
     if (!inHome) tt = tt % 6;
-    sx.save(); (SCENES[f.m] || sCastle)(tt); sx.restore();
+    sx.save(); sx.translate(W / 2, H * 0.55); sx.scale(1.16, 1.16); sx.translate(-W / 2, -H * 0.55); (SCENES[f.m] || sCastle)(tt); sx.restore();
+    sx.fillStyle = 'rgba(0,0,0,.22)'; sx.fillRect(0, 0, W, H);
     var vg = rad(W / 2, H / 2, W * 0.25, W * 0.7, 'rgba(0,0,0,0)', 'rgba(0,0,0,.55)'); sx.fillStyle = vg; sx.fillRect(0, 0, W, H);
     var ta = clamp((tt - 2.4) / 0.45, 0, 1);
     if (ta > 0) {
@@ -532,10 +532,12 @@ function initGL() {
       sx.font = '600 32px Cairo, sans-serif'; sx.fillStyle = 'rgba(255,255,255,.8)'; sx.fillText(f.g, W / 2, H * 0.54 + 54);
       sx.fillStyle = '#25d9ff'; sx.fillRect(W / 2 - 36, H * 0.54 + 76, 72, 4); sx.globalAlpha = 1;
     }
+    sx.fillStyle = '#000'; sx.fillRect(0, 0, W, H * 0.1); sx.fillRect(0, H * 0.9, W, H * 0.1);
+    for (var gi = 0; gi < 260; gi++) { sx.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.12)'; sx.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
     var fade = 1 - clamp(tt / 0.3, 0, 1); if (fade > 0) { sx.fillStyle = 'rgba(0,0,0,' + fade.toFixed(2) + ')'; sx.fillRect(0, 0, W, H); }
     tex.needsUpdate = true;
   }
-  GL.setFilm = function (f) { film = f; clipT0 = t0; drawScreen(t0); };
+  GL.setFilm = function (f) { film = f; scrLight.color.set(f.c2); clipT0 = t0; drawScreen(t0); };
   GL.tick = function (time) { if (S.step === 'pick' && time - clipT0 > CLIP) pickFilm((S.film + 1) % FILMS.length); };
 
   /* camera states */
@@ -549,8 +551,8 @@ function initGL() {
   function stateCam(name) {
     var P = new T.Vector3(0, 0, 0);
     if (name === 'hero' || name === 'ticket') { var ha = aspect() < 0.9; return fit(new T.Vector3(0, ha ? 2.6 : 3, 12.5), new T.Vector3(0, 0.62, 0.78), ha ? 54 : 42, ha ? 9.5 : 16, ha ? 12 : 9.5); }
-    if (name === 'pick') { var pa = aspect() < 0.9; return fit(new T.Vector3(0, 5.4, 4), new T.Vector3(0, 0.28, 1), pa ? 62 : 50, pa ? 10.5 : 10.6, 7.4); }
-    if (name === 'map') { var ma = aspect() < 0.9; return fit(new T.Vector3(0, 0.9, Z0 + (ROWS - 1) / 2 * RD + 0.4), new T.Vector3(0, ma ? 1.0 : 0.8, ma ? 0.34 : 0.62), 46, ma ? 7.9 : 11.2, ma ? 6.6 : 7.6); }
+    if (name === 'pick') { var pa = aspect() < 0.9; return fit(new T.Vector3(0, 5.4, 4), new T.Vector3(0, 0.28, 1), pa ? 62 : 50, pa ? 10.5 : 14.2, 7.4); }
+    if (name === 'map') { var ma = aspect() < 0.9; return fit(new T.Vector3(0, 0.9, Z0 + (ROWS - 1) / 2 * RD + 0.4), new T.Vector3(0, ma ? 1.0 : 0.8, ma ? 0.34 : 0.62), 46, ma ? 9.4 : 12.4, ma ? 7.4 : 7.8); }
     return fit(new T.Vector3(0, 0, 15), new T.Vector3(0, 1, 0.1), 42, 17.5, 17);
   }
   function panelOffset() {
@@ -585,7 +587,7 @@ function initGL() {
   }
   var DR = { v: 1 };
   GL.to = function (name) {
-    var sb = name === 'pick' ? 0.98 : 0.69;
+    var sb = name === 'pick' ? 0.8 : 0.69;
     gs().to(screenMat.color, { r: sb, g: sb * 0.97, b: sb * 0.93, duration: 0.8 });
     showTitle = name === 'pick'; labelsOn = false; labelsFor.forEach(function (o) { o.visible = false; }); GL.paintSeats();
     var c = stateCam(name), pk = name === 'pick';

@@ -187,3 +187,8 @@ radial-gradient(circle at 50% 120%,rgba(155,27,48,.12),transparent 60%)}
   .p-pick h3{margin:8px 0 6px}
 }
 .p-pick{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+
+.p-pick .film,.p-pick .chip{cursor:pointer}
+.p-pick .film:active{transform:scale(.96)}
+.p-pick .chip:active{transform:scale(.95)}
+@media (hover:hover){.p-pick .film:hover{border-color:var(--accent);transform:translateY(-4px)}.p-pick .chip:hover{border-color:var(--accent)}}

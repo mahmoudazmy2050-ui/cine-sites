@@ -1,7 +1,7 @@
 /* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
-var V = '15';
+var V = '16';
 var $ = function (s) { return document.querySelector(s); };
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }
@@ -79,7 +79,7 @@ function setSteps(n) {
   });
 }
 function posterTitle(f) {
-  var w = f.t.split(' '), n = w.length, fs = n > 2 ? 50 : 58, y0 = 330 - (n - 1) * fs * 0.5, o = '';
+  var w = f.t.split(' '), n = w.length, fs = n > 2 ? 42 : 52, y0 = 412 - (n - 1) * fs * 1.05, o = '<defs><linearGradient id="pl' + FILMS.indexOf(f) + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070a" stop-opacity="0"/><stop offset=".4" stop-color="#05070a" stop-opacity=".88"/><stop offset="1" stop-color="#05070a" stop-opacity=".97"/></linearGradient></defs><rect x="10" y="' + (y0 - fs - 6) + '" width="280" height="' + (428 - (y0 - fs - 6)) + '" fill="url(#pl' + FILMS.indexOf(f) + ')"/>';
   w.forEach(function (x, k) { var z = x.length > 6 ? fs - 8 : fs; o += '<text x="150" y="' + (y0 + k * fs * 1.05) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="800" font-size="' + z + '" fill="#fff" direction="rtl">' + x + '</text>'; });
   return o;
 }

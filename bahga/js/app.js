@@ -1,7 +1,7 @@
 /* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
-var V = '14';
+var V = '15';
 var $ = function (s) { return document.querySelector(s); };
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }
@@ -667,8 +667,7 @@ function initGL() {
   var c0 = stateCam('pick'); showTitle = true; setArches(true); setCam(c0); lastPos.copy(camera.position);
   var tp0 = panelOffset(); vo.x = tp0.x; vo.y = tp0.y; applyVO();
   /* hero entrance: start high, settle */
-  camera.position.y += 5; camera.position.z += 3; camera.updateMatrixWorld();
-  fly(c0, 1.2, null, null, 'power3.out', 0.6, 'pick');
+  DR.v = 0.6;
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 100px Cairo'), document.fonts.load('600 30px Cairo')]).then(function () { drawScreen(t0); });
   drawScreen(0); loop();
   GL.renderer = renderer; GL.camera = camera;

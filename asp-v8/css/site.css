@@ -263,7 +263,7 @@ h1,h2,h3,h4{line-height:1.4;font-weight:900}
 @media (max-width:900px){
   .links,.nav-act .lang{display:none}.burger{display:block}
   .nav-in{justify-content:space-between}
-  .hero-txt{width:auto;inset-inline-end:var(--pad);top:auto;bottom:150px;transform:none}
+  .hero-txt{width:auto;inset-inline-end:var(--pad);top:auto;bottom:150px;transform:none;inset-inline-start:var(--pad)}
   .hero-vig{background:linear-gradient(0deg,rgba(255,255,255,.96) 0,rgba(255,255,255,.75) 40%,transparent 72%)}
   .hero h1{font-size:clamp(2rem,9vw,3rem);margin-bottom:4px}
   .lead{margin-bottom:16px}

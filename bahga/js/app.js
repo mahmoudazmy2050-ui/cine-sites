@@ -1,7 +1,7 @@
 /* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
-var V = '12';
+var V = '14';
 var $ = function (s) { return document.querySelector(s); };
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }
@@ -23,7 +23,7 @@ var TIMES = [
 ];
 var ZONES = [
   { n: 'الأمامي', p: 90, col: [0.2, 0.26, 0.38] },
-  { n: 'الوسط (أحسن زاوية)', p: 140, col: [0.3, 0.17, 0.6] },
+  { n: 'الوسط', p: 140, col: [0.3, 0.17, 0.6] },
   { n: 'الخلفي', p: 120, col: [0.1, 0.24, 0.5] },
   { n: 'الركن الملكي', p: 210, col: [0.6, 0.14, 0.3] }
 ];
@@ -78,6 +78,11 @@ function setSteps(n) {
     var k = +li.dataset.s; li.classList.toggle('on', k === n); li.classList.toggle('done', k < n);
   });
 }
+function posterTitle(f) {
+  var w = f.t.split(' '), n = w.length, fs = n > 2 ? 50 : 58, y0 = 330 - (n - 1) * fs * 0.5, o = '';
+  w.forEach(function (x, k) { var z = x.length > 6 ? fs - 8 : fs; o += '<text x="150" y="' + (y0 + k * fs * 1.05) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="800" font-size="' + z + '" fill="#fff" direction="rtl">' + x + '</text>'; });
+  return o;
+}
 function posterSVG(f, big) {
   var m = '', id = 'g' + FILMS.indexOf(f);
   if (f.m === 'arches') for (var i = 0; i < 4; i++) m += '<path d="M' + (60 + i * 6) + ' 330V' + (190 - i * 0) + 'a' + (90 - i * 6) + ' ' + (90 - i * 6) + ' 0 0 1 ' + (180 - i * 12) + ' 0V330" fill="none" stroke="' + f.c2 + '" stroke-opacity="' + (0.9 - i * 0.2) + '" stroke-width="3"/>';
@@ -87,9 +92,7 @@ function posterSVG(f, big) {
   if (f.m === 'waves') for (var w = 0; w < 7; w++) m += '<path d="M0 ' + (200 + w * 22) + 'q37 -22 75 0t75 0 75 0 75 0" fill="none" stroke="' + f.c2 + '" stroke-opacity="' + (0.9 - w * 0.1) + '" stroke-width="3"/>';
   return '<svg viewBox="0 0 300 440" role="img" aria-label="' + f.t + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + f.c1 + '"/><stop offset="1" stop-color="#05070a"/></linearGradient></defs><rect width="300" height="440" fill="url(#' + id + ')"/>' + m +
     '<rect x="10" y="10" width="280" height="420" fill="none" stroke="' + f.c2 + '" stroke-width="2"/>' +
-    '<text x="150" y="360" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="800" font-size="' + (f.t.length > 12 ? 30 : 40) + '" fill="#fff" direction="rtl">' + f.t + '</text>' +
-    '<text x="150" y="392" text-anchor="middle" font-family="Cairo,sans-serif" font-size="14" fill="' + f.c2 + '" direction="rtl">' + f.g + '</text>' +
-    '<text x="150" y="50" text-anchor="middle" font-family="Cairo,sans-serif" font-size="14" fill="' + f.c2 + '" direction="rtl">سينما بهجة تقدم</text></svg>';
+    posterTitle(f) + '</svg>';
 }
 
 /* ---------- build pick UI ---------- */
@@ -110,7 +113,7 @@ function buildPick() {
     document.querySelectorAll('#times .chip').forEach(function (c) { c.classList.toggle('on', c === b); }); enterHall();
   });
   $('#film-meta').innerHTML = '<span>اختار فيلم من فوق وشوفه على الشاشة الكبيرة.</span>';
-  $('#legend').innerHTML = ZONES.map(function (z, i) {
+  $('#legend').innerHTML = ZONES.map(function (z, i) { return i; }).sort(function (a, b) { return ZONES[a].p - ZONES[b].p; }).map(function (i) { var z = ZONES[i];
     var c = z.col.map(function (v) { return Math.round(Math.pow(clamp(v * 1.0, 0, 1), 1 / 2.2) * 255); });
     return '<li><i style="background:rgb(' + c.join(',') + ')"></i>' + z.n + ' <b data-z="' + i + '"></b></li>';
   }).join('') + '<li><i style="background:rgb(55,60,67);border:1px solid #5a6676"></i>محجوز</li><li><i style="background:#25d9ff"></i>اخترته</li>';
@@ -151,7 +154,7 @@ function renderPicked() {
   }).join('');
   box.querySelectorAll('button').forEach(function (b) { b.onclick = function () { toggleSeat(+b.dataset.i); }; });
   $('#confirm').disabled = false;
-  $('#confirm-t').textContent = 'أكّد الحجز · ' + ar(total) + ' ج.م';
+  $('#confirm-t').textContent = 'أكّد الحجز - ' + ar(total) + ' ج.م';
   $('#v-seat').disabled = !S.gl;
 }
 function refreshPrices() {
@@ -315,7 +318,7 @@ function initGL() {
     var bar = new T.Mesh(new T.PlaneGeometry(10, 2.5), new T.MeshBasicMaterial({ map: tl, transparent: true, depthWrite: false }));
     bar.rotation.x = -Math.PI / 2; bar.position.set(0, 0.08, 9.0); scene.add(bar); labelsFor.push(bar);
     var glow = new T.Mesh(new T.PlaneGeometry(17.5, 0.06), accMat()); glow.rotation.x = -Math.PI / 2; glow.position.set(0, 0.09, 10.2); scene.add(glow); labelsFor.push(glow);
-    for (var r = 0; r < ROWS; r++) [-1, 1].forEach(function (sg) {
+    for (var r = 0; r < ROWS; r++) [1].forEach(function (sg) {
       var sp = new T.Sprite(new T.SpriteMaterial({ map: label(ROWL[r], 64, 64, '800 40px Cairo, sans-serif', '#9eeaff'), transparent: true, depthWrite: false }));
       sp.scale.set(0.8, 0.8, 1); sp.position.set(sg * 7.7, r * RISE + 0.9, Z0 + r * RD); scene.add(sp); labelsFor.push(sp);
     });
@@ -521,7 +524,7 @@ function initGL() {
     var f = film, tt = time - clipT0, inHome = S.step === 'pick';
     if (!inHome) tt = tt % 6;
     sx.save(); sx.translate(W / 2, H * 0.55); sx.scale(1.16, 1.16); sx.translate(-W / 2, -H * 0.55); (SCENES[f.m] || sCastle)(tt); sx.restore();
-    sx.fillStyle = 'rgba(0,0,0,.22)'; sx.fillRect(0, 0, W, H);
+    sx.fillStyle = 'rgba(0,0,0,.1)'; sx.fillRect(0, 0, W, H);
     var vg = rad(W / 2, H / 2, W * 0.25, W * 0.7, 'rgba(0,0,0,0)', 'rgba(0,0,0,.55)'); sx.fillStyle = vg; sx.fillRect(0, 0, W, H);
     var ta = clamp((tt - 2.4) / 0.45, 0, 1);
     if (ta > 0) {
@@ -551,8 +554,8 @@ function initGL() {
   function stateCam(name) {
     var P = new T.Vector3(0, 0, 0);
     if (name === 'hero' || name === 'ticket') { var ha = aspect() < 0.9; return fit(new T.Vector3(0, ha ? 2.6 : 3, 12.5), new T.Vector3(0, 0.62, 0.78), ha ? 54 : 42, ha ? 9.5 : 16, ha ? 12 : 9.5); }
-    if (name === 'pick') { var pa = aspect() < 0.9; return fit(new T.Vector3(0, 5.4, 4), new T.Vector3(0, 0.28, 1), pa ? 62 : 50, pa ? 10.5 : 14.2, 7.4); }
-    if (name === 'map') { var ma = aspect() < 0.9; return fit(new T.Vector3(0, 0.9, Z0 + (ROWS - 1) / 2 * RD + 0.4), new T.Vector3(0, ma ? 1.0 : 0.8, ma ? 0.34 : 0.62), 46, ma ? 9.4 : 12.4, ma ? 7.4 : 7.8); }
+    if (name === 'pick') { var pa = aspect() < 0.9; return fit(new T.Vector3(0, 5.4, 4), new T.Vector3(0, 0.28, 1), pa ? 62 : 50, pa ? 9.6 : 14.2, 7.4); }
+    if (name === 'map') { var ma = aspect() < 0.9; return fit(new T.Vector3(0, 0.9, Z0 + (ROWS - 1) / 2 * RD + 0.4), new T.Vector3(0, ma ? 1.0 : 0.8, ma ? 0.34 : 0.62), 46, ma ? 9.9 : 12.4, ma ? 7.4 : 7.8); }
     return fit(new T.Vector3(0, 0, 15), new T.Vector3(0, 1, 0.1), 42, 17.5, 17);
   }
   function panelOffset() {
@@ -587,7 +590,7 @@ function initGL() {
   }
   var DR = { v: 1 };
   GL.to = function (name) {
-    var sb = name === 'pick' ? 0.8 : 0.69;
+    var sb = name === 'pick' ? 1 : 0.69;
     gs().to(screenMat.color, { r: sb, g: sb * 0.97, b: sb * 0.93, duration: 0.8 });
     showTitle = name === 'pick'; labelsOn = false; labelsFor.forEach(function (o) { o.visible = false; }); GL.paintSeats();
     var c = stateCam(name), pk = name === 'pick';
@@ -664,8 +667,8 @@ function initGL() {
   var c0 = stateCam('pick'); showTitle = true; setArches(true); setCam(c0); lastPos.copy(camera.position);
   var tp0 = panelOffset(); vo.x = tp0.x; vo.y = tp0.y; applyVO();
   /* hero entrance: start high, settle */
-  camera.position.y += 14; camera.position.z += 8; camera.updateMatrixWorld();
-  fly(c0, 2.8, null, null, 'power3.out', 0.6, 'pick');
+  camera.position.y += 5; camera.position.z += 3; camera.updateMatrixWorld();
+  fly(c0, 1.2, null, null, 'power3.out', 0.6, 'pick');
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 100px Cairo'), document.fonts.load('600 30px Cairo')]).then(function () { drawScreen(t0); });
   drawScreen(0); loop();
   GL.renderer = renderer; GL.camera = camera;

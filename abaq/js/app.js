@@ -47,22 +47,131 @@ const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const canvas = document.getElementById('stage');
 let film = null;
 
-function petalGeometry(len, wid, curl) {
-  const NU = 16, NV = 10;
+function tepalGeometry(op) {
+  const NU = 28, NV = 18;
+  const LEN = 1.95, WID = 0.42;
   const pos = [], idx = [], col = [];
-  const base = new THREE.Color(0x6f2f8e);
-  const tip = new THREE.Color(0xecd6f7);
+  const c0 = new THREE.Color(0x12020b);
+  const c1 = new THREE.Color(0x2c0b3a);
+  const c2 = new THREE.Color(0x6d35a0);
+  const c3 = new THREE.Color(0xe9d6f7);
+  const tmp = new THREE.Color();
+  const shape = (u) => (Math.pow(Math.max(u, 0), 0.55) * Math.pow(Math.max(1 - u, 0), 0.85)) / 0.388;
+  for (let i = 0; i <= NU; i++) {
+    const u = i / NU;
+    const sh = shape(u);
+    const w = WID * sh;
+    const lean = (0.05 + 0.92 * op) * Math.pow(u, 1.45);
+    const curl = 0.26 * op * Math.pow(Math.max(0, (u - 0.70) / 0.30), 2);
+    for (let j = 0; j <= NV; j++) {
+      const v = (j / NV) * 2 - 1;
+      const av = Math.abs(v);
+      const cup = 0.17 * (1 - v * v) * sh * (1 - 0.30 * u);
+      const twist = 0.16 * u * v;
+      const x = v * w * Math.cos(twist);
+      const z = lean + curl + cup + v * w * Math.sin(twist) * 0.7;
+      const y = u * LEN * (1 - 0.04 * op * u);
+      pos.push(x, y, z);
+      tmp.copy(c0).lerp(c1, Math.min(1, u * 2.6));
+      tmp.lerp(c2, Math.min(1, Math.max(0, (u - 0.10) / 0.55)));
+      tmp.lerp(c3, Math.pow(Math.max(0, (u - 0.55) / 0.45), 1.4));
+      let vein = Math.max(0, 1 - av / 0.075);
+      const s1 = 0.30 * (0.34 + 0.66 * u);
+      const s2 = 0.58 * (0.34 + 0.66 * u);
+      vein = Math.max(vein, 0.62 * Math.max(0, 1 - Math.abs(av - s1) / 0.055));
+      vein = Math.max(vein, 0.42 * Math.max(0, 1 - Math.abs(av - s2) / 0.05));
+      const k = (1 - 0.32 * vein) * (1 + 0.13 * Math.pow(av, 3));
+      tmp.multiplyScalar(k);
+      col.push(Math.min(1, tmp.r), Math.min(1, tmp.g), Math.min(1, tmp.b));
+    }
+  }
+  for (let i = 0; i < NU; i++) {
+    for (let j = 0; j < NV; j++) {
+      const p0 = i * (NV + 1) + j;
+      const p1 = p0 + NV + 1;
+      idx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+function stigmaGeometry(height, rBase, rMid, rFlare, bend, phase) {
+  const NU = 48, NR = 20;
+  const pos = [], idx = [], centre = [], col = [];
+  const cBase = new THREE.Color(0x4d0410), cMid = new THREE.Color(0xa8122f), cTip = new THREE.Color(0xdc2f4a);
+  for (let i = 0; i <= NU; i++) {
+    const u = i / NU;
+    centre.push(new THREE.Vector3(
+      Math.sin(u * 1.35 + phase) * bend * u * u + Math.sin(u * 3.1 + phase) * bend * 0.16 * u * u * u,
+      u * height,
+      Math.cos(u * 1.05 + phase) * bend * u * u * 0.55
+    ));
+  }
+  const radius = (u) => {
+    if (u < 0.86) return rBase + (rMid - rBase) * Math.pow(u / 0.86, 0.70);
+    const t = (u - 0.86) / 0.14;
+    return (rMid + (rFlare - rMid) * Math.sin(t * Math.PI)) * (1 - 0.93 * Math.pow(t, 6));
+  };
+  for (let i = 0; i <= NU; i++) {
+    const u = i / NU;
+    const p = centre[i];
+    const nxt = centre[Math.min(NU, i + 1)];
+    const prv = centre[Math.max(0, i - 1)];
+    const tan = nxt.clone().sub(prv).normalize();
+    const up = Math.abs(tan.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const ax = new THREE.Vector3().crossVectors(tan, up).normalize();
+    const ay = new THREE.Vector3().crossVectors(tan, ax).normalize();
+    const r0 = radius(u);
+    for (let j = 0; j < NR; j++) {
+      const ang = (j / NR) * Math.PI * 2;
+      const rough = 1 + 0.05 * Math.pow(u, 6) * Math.sin(ang * 7 + phase * 3);
+      const r = r0 * rough;
+      pos.push(
+        p.x + ax.x * Math.cos(ang) * r + ay.x * Math.sin(ang) * r,
+        p.y + ax.y * Math.cos(ang) * r + ay.y * Math.sin(ang) * r,
+        p.z + ax.z * Math.cos(ang) * r + ay.z * Math.sin(ang) * r
+      );
+      const c = u < 0.55
+        ? cBase.clone().lerp(cMid, Math.pow(u / 0.55, 0.75))
+        : cMid.clone().lerp(cTip, Math.pow((u - 0.55) / 0.45, 0.85));
+      const shade = 0.82 + 0.18 * Math.max(0, Math.cos(ang - 0.6));
+      col.push(c.r * shade, c.g * shade, c.b * shade);
+    }
+  }
+  for (let i = 0; i < NU; i++) {
+    for (let j = 0; j < NR; j++) {
+      const j2 = (j + 1) % NR;
+      const a0 = i * NR + j, a1 = i * NR + j2;
+      const b0 = (i + 1) * NR + j, b1 = (i + 1) * NR + j2;
+      idx.push(a0, b0, a1, a1, b0, b1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+function bladeGeometry(len, wid, bend) {
+  const NU = 20, NV = 6;
+  const pos = [], idx = [], col = [];
+  const base = new THREE.Color(0x4d5c28), tip = new THREE.Color(0x8d9c53);
   const tmp = new THREE.Color();
   for (let i = 0; i <= NU; i++) {
     const u = i / NU;
-    const w = Math.sin(Math.pow(u, 0.62) * Math.PI) * wid * (1 - 0.22 * u);
+    const w = Math.pow(Math.sin(Math.pow(u, 0.42) * Math.PI), 0.85) * wid;
     for (let j = 0; j <= NV; j++) {
       const v = (j / NV) * 2 - 1;
-      const x = v * w;
-      const y = u * len;
-      const z = -curl * u * u - 0.26 * w * v * v * (1 - 0.35 * u);
-      pos.push(x, y, z);
-      tmp.copy(base).lerp(tip, Math.pow(u, 0.8));
+      const z = -bend * Math.pow(u, 1.9) - 0.22 * w * v * v;
+      pos.push(v * w, u * len, z);
+      tmp.copy(base).lerp(tip, Math.pow(u, 0.9));
       col.push(tmp.r, tmp.g, tmp.b);
     }
   }
@@ -98,7 +207,7 @@ function labelTexture(kind) {
     x.lineWidth = 3;
     x.beginPath(); x.moveTo(140, 420); x.lineTo(372, 420); x.stroke();
     x.font = '400 46px Tajawal, sans-serif';
-    x.fillText('زيت كمكومادي', 256, 500);
+    x.fillText('زيت زعفران كشمير', 256, 500);
     x.font = '400 32px Tajawal, sans-serif';
     x.fillText('١٥ مل · دفعة ٠٤', 256, 572);
   } else {
@@ -106,7 +215,7 @@ function labelTexture(kind) {
     x.fillText('عبق', 512, 250);
     x.font = '400 44px Tajawal, sans-serif';
     x.fillStyle = '#7a6357';
-    x.fillText('كمكومادي', 512, 336);
+    x.fillText('زعفران كشمير', 512, 336);
     x.fillStyle = '#a01c2b';
     x.fillRect(452, 372, 120, 3);
     x.font = '400 30px Tajawal, sans-serif';
@@ -140,62 +249,105 @@ function initFilm() {
   const fill = new THREE.DirectionalLight(0xffe6ee, 0.7);
   fill.position.set(-4, -2, 5);
   scene.add(fill);
+  const flowerKey = new THREE.DirectionalLight(0xfff3e4, 1.35);
+  flowerKey.position.set(-5.5, 6.5, 4.5);
+  scene.add(flowerKey);
+  const flowerRim = new THREE.DirectionalLight(0xd7b0f7, 1.15);
+  flowerRim.position.set(3.5, 3.0, -6.0);
+  scene.add(flowerRim);
 
-  /* ---------------- lily ---------------- */
+  /* ---------------- crocus ---------------- */
   const lily = new THREE.Group();
-  const petalGeo = petalGeometry(1.62, 0.52, 0.62);
   const petalMat = new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.44, metalness: 0.02,
-    side: THREE.DoubleSide, emissive: 0x2c0c3a, emissiveIntensity: 0.22,
+    vertexColors: true, roughness: 0.46, metalness: 0.0,
+    side: THREE.DoubleSide, emissive: 0x150420, emissiveIntensity: 0.05,
   });
+  const bloom = new THREE.Group();
+  const geoClosed = tepalGeometry(0);
+  const geoOpen = tepalGeometry(1);
+  geoClosed.morphAttributes.position = [
+    new THREE.Float32BufferAttribute(Array.from(geoOpen.attributes.position.array), 3),
+  ];
   const petals = [];
   for (let i = 0; i < 6; i++) {
-    const mesh = new THREE.Mesh(petalGeo, petalMat);
     const pivot = new THREE.Group();
-    pivot.rotation.y = (i / 6) * Math.PI * 2 + 0.22;
-    pivot.add(mesh);
-    lily.add(pivot);
-    petals.push(mesh);
+    pivot.rotation.y = (i / 6) * Math.PI * 2 + 0.18;
+    const m = new THREE.Mesh(geoClosed, petalMat);
+    m.updateMorphTargets();
+    m.frustumCulled = false;
+    m.position.set(0.055 * Math.cos(pivot.rotation.y), 0, 0.055 * Math.sin(pivot.rotation.y));
+    pivot.add(m);
+    bloom.add(pivot);
+    petals.push(m);
   }
-  const filMat = new THREE.MeshStandardMaterial({ color: 0x8f1f3c, roughness: 0.55 });
-  const antMat = new THREE.MeshStandardMaterial({ color: 0xb23a2a, roughness: 0.5 });
+
+  const baseBall = new THREE.Mesh(
+    new THREE.SphereGeometry(0.105, 20, 14),
+    new THREE.MeshStandardMaterial({ color: 0x1a0410, roughness: 0.72 })
+  );
+  baseBall.scale.set(1, 0.62, 1);
+  baseBall.position.y = 0.07;
+  bloom.add(baseBall);
+
+  const stigMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, vertexColors: true,
+    roughness: 0.27, metalness: 0.08,
+    clearcoat: 0.55, clearcoatRoughness: 0.18,
+    sheen: 0.18, sheenColor: new THREE.Color(0xff7088), sheenRoughness: 0.5,
+    emissive: 0x2a0308, emissiveIntensity: 0.16,
+  });
   const filaments = [];
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + 0.5;
-    const pts = [];
-    for (let k = 0; k <= 6; k++) {
-      const u = k / 6;
-      const r = u * 0.55;
-      pts.push(new THREE.Vector3(
-        Math.cos(a) * r + Math.sin(u * 2.4 + i) * 0.05,
-        0.05 + u * 0.95 - u * u * 0.2,
-        Math.sin(a) * r + Math.cos(u * 2.1 + i) * 0.05
-      ));
-    }
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const g = new THREE.TubeGeometry(curve, 20, 0.016, 5, false);
-    const m = new THREE.Mesh(g, filMat);
-    const anther = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), antMat);
-    anther.scale.set(1, 2.1, 1);
-    anther.position.copy(pts[6]);
-    anther.position.y += 0.06;
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.55;
+    const g = stigmaGeometry(1.40, 0.014, 0.027, 0.033, 0.19, a);
+    const m = new THREE.Mesh(g, stigMat);
+    m.position.set(Math.cos(a) * 0.032, 0.20, Math.sin(a) * 0.032);
+    m.rotation.z = -Math.cos(a) * 0.10;
+    m.rotation.x = Math.sin(a) * 0.10;
+    m.frustumCulled = false;
     const grp = new THREE.Group();
-    grp.add(m, anther);
-    lily.add(grp);
+    grp.add(m);
+    bloom.add(grp);
     filaments.push(grp);
   }
+
+  const stemPts = [
+    new THREE.Vector3(0.01, -2.05, 0.02),
+    new THREE.Vector3(0.05, -1.42, 0.01),
+    new THREE.Vector3(-0.02, -0.80, 0),
+    new THREE.Vector3(0, -0.10, 0),
+    new THREE.Vector3(0, -0.02, 0),
+  ];
   const stem = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.045, 0.062, 2.6, 12),
-    new THREE.MeshStandardMaterial({ color: 0x6d5a46, roughness: 0.85 })
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(stemPts), 32, 0.040, 10, false),
+    new THREE.MeshStandardMaterial({ color: 0x63703a, roughness: 0.42, metalness: 0.06 })
   );
-  stem.position.y = -1.3;
   lily.add(stem);
-  const calyx = new THREE.Mesh(
-    new THREE.ConeGeometry(0.13, 0.42, 10),
-    new THREE.MeshStandardMaterial({ color: 0x55603c, roughness: 0.85 })
+
+  const receptacle = new THREE.Mesh(
+    new THREE.SphereGeometry(0.100, 24, 16),
+    new THREE.MeshStandardMaterial({ color: 0x14030c, roughness: 0.85 })
   );
-  calyx.position.y = -0.05;
-  lily.add(calyx);
+  receptacle.scale.set(1, 0.72, 1);
+  receptacle.position.y = 0.045;
+  lily.add(receptacle);
+
+  lily.add(bloom);
+
+  const leafMat = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.52, metalness: 0.03, side: THREE.DoubleSide,
+  });
+  const leafGeo = bladeGeometry(1.55, 0.075, 0.62);
+  for (let i = 0; i < 2; i++) {
+    const pivot = new THREE.Group();
+    pivot.rotation.y = i * 2.35 + 0.55;
+    const m = new THREE.Mesh(leafGeo, leafMat);
+    m.rotation.x = -0.72 - i * 0.18;
+    m.position.y = -1.55 + i * 0.20;
+    pivot.add(m);
+    lily.add(pivot);
+  }
+
   lily.position.y = -0.55;
   scene.add(lily);
 
@@ -346,6 +498,7 @@ function initFilm() {
   }
   const bottleShadow = makeShadow();
   const cartonShadow = makeShadow();
+  const lilyShadow = makeShadow();
 
   /* ---------------- resize ---------------- */
   function resize() {
@@ -390,19 +543,22 @@ function initFilm() {
     const fit = narrow ? 0.82 : 1.16;
 
     const open = track('open', u);
-    petals.forEach((m, i) => {
-      m.rotation.x = -0.16 + open * 1.12;
-      m.rotation.z = Math.sin(i * 1.7) * 0.06;
-      m.scale.set(1, 0.86 + open * 0.14, 1);
-    });
+    petals.forEach((m) => { m.morphTargetInfluences[0] = open; });
+    bloom.scale.set(0.95 + 0.05 * open, 0.97 + 0.05 * open, 0.95 + 0.05 * open);
+    bloom.rotation.x = 0.03 - 0.05 * open;
+    flowerKey.visible = lily.visible;
+    flowerRim.visible = lily.visible;
     filaments.forEach((g, i) => {
-      g.scale.setScalar(0.35 + open * 0.75);
+      g.scale.setScalar(0.42 + open * 0.66);
       g.visible = open > 0.55;
       g.rotation.y = Math.sin(clockTime * 0.4 + i) * 0.05;
     });
     lily.position.y = track('lilyY', u) * (narrow ? 1.1 : 1);
     lily.scale.setScalar(narrow ? 0.95 : 1.16);
     lily.visible = u < 3.7;
+    lilyShadow.visible = lily.visible;
+    lilyShadow.position.set(0, lily.position.y - 2.02 * lily.scale.x + 0.012, 0.02);
+    lilyShadow.scale.setScalar(lily.scale.x * 1.15);
 
     const th = track('thread', u);
     threads.forEach((g, i) => {
@@ -475,11 +631,11 @@ const beats = [...document.querySelectorAll('.beat')];
 
 const STAGE_NAMES = ['البرعم', 'الزهرة', 'الخيوط', 'الزجاجة', 'الاسم', 'التوهج', 'العلبة', 'البطء'];
 const SPECS = [
-  ['الزهرة · كمكومادي', 'النقع · ٢١ يومًا', 'الختم · زعفران'],
+  ['الزهرة · زعفران', 'النقع · ٢١ يوما', 'الختم · زعفران'],
   ['٣ خيوط لكل زهرة', '١٦ نباتًا', 'قطف الفجر'],
   ['الخيوط · ٣', 'الزهرة · ١', 'الباقي للأرض'],
   ['الزجاج · كهرماني', '١٥ مل', 'دفعة ٠٤'],
-  ['كمكومادي', 'زعفران وكركم', 'دفعة ٠٤'],
+  ['زعفران كشمير', 'زعفران وكركم', 'دفعة ٠٤'],
   ['التوهج · ٦ أسابيع', '٣ قطرات', 'صباحًا ومساءً'],
   ['كرتون · مطبوع بالحرارة', 'طبقة داخلية', 'يحمي من الضوء'],
   ['النقع · ٢١ يومًا', '٣٠ زيتًا', 'الزعفران في النهاية'],
@@ -515,7 +671,7 @@ function updateFilmUI(p) {
 
 ScrollTrigger.create({
   trigger: filmSection, start: 'top top', end: 'bottom bottom', scrub: true,
-  onUpdate: (self) => { updateFilmUI(self.progress); },
+  onUpdate: (self) => updateFilmUI(self.progress),
 });
 ScrollTrigger.create({
   trigger: filmSection, start: 'top top-=60',

@@ -1,7 +1,7 @@
 /* سينما بهجة - cinema booking concept. Front-end demo only. */
 (function () {
 'use strict';
-var V = '16';
+var V = '17';
 var $ = function (s) { return document.querySelector(s); };
 var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }
@@ -36,6 +36,7 @@ var DAYS = [0, 1, 2].map(function (i) {
 });
 
 var S = { step: 'pick', film: -1, day: 0, time: -1, sel: [], view: 'map', gl: false, seats: [], taken: {} };
+var HINT = '<span>لسه مفيش فيلم مختار.</span>';
 
 /* seats model */
 (function () {
@@ -100,19 +101,22 @@ function buildPick() {
   var rail = $('#rail');
   rail.innerHTML = FILMS.map(function (f, i) { return '<button class="film" role="option" data-i="' + i + '" aria-label="' + f.t + '">' + posterSVG(f) + '</button>'; }).join('');
   rail.addEventListener('click', function (e) {
-    var b = e.target.closest('.film'); if (!b || S.step !== 'pick') return; pickFilm(+b.dataset.i); enterHall();
+    var b = e.target.closest('.film'); if (!b || S.step !== 'pick') return; pickFilm(+b.dataset.i);
   });
   $('#days').innerHTML = DAYS.map(function (d, i) { return '<button class="chip' + (i === 0 ? ' on' : '') + '" data-i="' + i + '">' + d.n + '<small>' + d.s + '</small></button>'; }).join('');
   $('#days').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return; S.day = +b.dataset.i;
-    document.querySelectorAll('#days .chip').forEach(function (c) { c.classList.toggle('on', c === b); }); refreshEnter();
+    document.querySelectorAll('#days .chip').forEach(function (c) { c.classList.toggle('on', c === b); }); updateEnter();
   });
   $('#times').innerHTML = TIMES.map(function (t, i) { return '<button class="chip" data-i="' + i + '">' + t.l + '<small>' + t.k + '</small></button>'; }).join('');
   $('#times').addEventListener('click', function (e) {
-    var b = e.target.closest('.chip'); if (!b || S.step !== 'pick') return; S.time = +b.dataset.i;
-    document.querySelectorAll('#times .chip').forEach(function (c) { c.classList.toggle('on', c === b); }); enterHall();
+    var b = e.target.closest('.chip'); if (!b || S.step !== 'pick' || b.disabled) return;
+    if (S.film < 0) { toast('اختار الفيلم الأول'); return; }
+    S.time = +b.dataset.i;
+    document.querySelectorAll('#times .chip').forEach(function (c) { c.classList.toggle('on', c === b); }); updateEnter();
   });
-  $('#film-meta').innerHTML = '<span>اختار فيلم من فوق وشوفه على الشاشة الكبيرة.</span>';
+  $('#film-meta').innerHTML = HINT;
+  lockTimes(true);
   $('#legend').innerHTML = ZONES.map(function (z, i) { return i; }).sort(function (a, b) { return ZONES[a].p - ZONES[b].p; }).map(function (i) { var z = ZONES[i];
     var c = z.col.map(function (v) { return Math.round(Math.pow(clamp(v * 1.0, 0, 1), 1 / 2.2) * 255); });
     return '<li><i style="background:rgb(' + c.join(',') + ')"></i>' + z.n + ' <b data-z="' + i + '"></b></li>';
@@ -123,13 +127,26 @@ function pickFilm(i) {
   document.querySelectorAll('.film').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); });
   var h = Math.floor(f.len / 60), m = f.len % 60;
   $('#film-meta').innerHTML = '<b>' + f.t + '</b>' + f.g + ' · ' + ar(h) + ' س ' + ar(m) + ' د';
-  if (S.time < 0) { S.time = 1; document.querySelectorAll('#times .chip').forEach(function (c) { c.classList.toggle('on', +c.dataset.i === 1); }); }
-  setSteps(2); refreshEnter();
+  lockTimes(false); setSteps(2); updateEnter();
   var on = document.querySelector('.film.on'); if (on && on.scrollIntoView && S.step === 'pick') on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   if (S.gl) GL.setFilm(f);
 }
-function refreshEnter() {}
-function enterHall() { if (S.step !== 'pick' || S.film < 0 || S.time < 0) return; setTimeout(function () { if (S.step === 'pick') go('seat'); }, 160); }
+function lockTimes(on) {
+  document.querySelectorAll('#times .chip').forEach(function (c) { c.disabled = !!on; });
+}
+function updateEnter() {
+  var b = $('#enter'), t = $('#enter-t'); if (!b) return;
+  var ok = S.film >= 0 && S.time >= 0;
+  b.disabled = !ok;
+  t.textContent = ok ? 'ادخل القاعة واختار كرسيك' : (S.film < 0 ? 'اختار الفيلم الأول' : 'اختار الميعاد');
+}
+/* the only way into the hall: both chosen, then this button */
+function enterHall() {
+  if (S.step !== 'pick') return;
+  if (S.film < 0) { toast('اختار الفيلم الأول'); return; }
+  if (S.time < 0) { toast('اختار الميعاد'); return; }
+  go('seat');
+}
 
 /* ---------- seat selection ---------- */
 function toggleSeat(i) {
@@ -186,6 +203,8 @@ var order = ['pick', 'seat', 'ticket'];
 function go(step, opts) {
   opts = opts || {};
   if (step === 'hero') step = 'pick';
+  if (step === 'ticket' && !S.sel.length) step = 'seat';
+  if (step === 'seat' && (S.film < 0 || S.time < 0)) step = 'pick';
   S.step = step;
   document.body.className = 'is-' + step;
   $('#back').hidden = step === 'pick';
@@ -228,8 +247,9 @@ function buildTickets() {
 
 function bind() {
   $('#logo').onclick = function (e) { e.preventDefault(); S.sel = []; go('hero'); };
+  $('#enter').onclick = enterHall;
   $('#confirm').onclick = function () { if (S.sel.length) go('ticket'); };
-  $('#again').onclick = function () { S.sel = []; S.film = -1; S.time = -1; document.querySelectorAll('.film,.chip').forEach(function (b) { b.classList.remove('on'); }); document.querySelector('#days .chip').classList.add('on'); S.day = 0; $('#film-meta').innerHTML = '<span>اختار فيلم من فوق وشوفه على الشاشة الكبيرة.</span>'; refreshEnter(); go('pick'); pickFilm(0); };
+  $('#again').onclick = function () { S.sel = []; S.film = -1; S.time = -1; document.querySelectorAll('.film,.chip').forEach(function (b) { b.classList.remove('on'); }); document.querySelector('#days .chip').classList.add('on'); S.day = 0; $('#film-meta').innerHTML = HINT; lockTimes(true); go('pick'); updateEnter(); };
   $('#back').onclick = function () {
     if (S.step === 'seat' && S.view === 'seat') { viewMap(); return; }
     var k = order.indexOf(S.step); if (k > 0) go(order[k - 1]);
@@ -415,7 +435,7 @@ function initGL() {
   mkLabels(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { labelsFor.forEach(function (o) { scene.remove(o); }); labelsFor.length = 0; mkLabels(); });
 
   /* screen drawing: short procedural "trailer" scenes per film, cycling on the home */
-  var film = FILMS[0], t0 = 0, showTitle = true, clipT0 = 0, CLIP = 3.8;
+  var film = FILMS[0], prevFilm = 0, t0 = 0, showTitle = true, clipT0 = 0, CLIP = 3.8;
   var W = sc.width, H = sc.height, TAU = Math.PI * 2;
   var R1 = rng(11), STARS = [], RAIN = [], SPARK = [], BLD = [];
   (function () {
@@ -541,7 +561,7 @@ function initGL() {
     tex.needsUpdate = true;
   }
   GL.setFilm = function (f) { film = f; scrLight.color.set(f.c2); clipT0 = t0; drawScreen(t0); };
-  GL.tick = function (time) { if (S.step === 'pick' && time - clipT0 > CLIP) pickFilm((S.film + 1) % FILMS.length); };
+  GL.tick = function (time) { if (S.step === 'pick' && S.film < 0 && time - clipT0 > CLIP) { prevFilm = (prevFilm + 1) % FILMS.length; GL.setFilm(FILMS[prevFilm]); } };
 
   /* camera states */
   var vo = { x: 0, y: 0 }, drift = 1, look = new T.Vector3(), dpos = new T.Vector3(), camFov = { v: 45 }, mouse = { x: 0, y: 0 };
@@ -676,11 +696,15 @@ function initGL() {
 /* ---------- boot ---------- */
 function boot() {
   bind(); buildPick();
-  var hero = document.querySelectorAll('#p-pick .brand-h, #p-pick .lead2, #p-pick h2, #p-pick .rail, #p-pick .when, #p-pick .cta');
+  var hero = document.querySelectorAll('#p-pick .brand-h, #p-pick .lead2, #p-pick h2, #p-pick .rail, #p-pick .when');
   function start3d() {
     try { initGL(); S.gl = true; } catch (e) { S.gl = false; if (window.console) console.warn('3D unavailable, using flat seat map', e); }
-    pickFilm(0); setSteps(2);
-    if (gs()) gs().from(hero, { y: 28, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.15 });
+    lockTimes(true); updateEnter(); setSteps(1);
+    if (gs()) {
+      var intro = gs().from(hero, { y: 28, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.15 });
+      /* hard fallback: the booking controls are never left behind a stalled intro */
+      setTimeout(function () { if (intro) intro.progress(1).kill(); gs().set(hero, { clearProps: 'transform,opacity' }); }, 1800);
+    }
   }
   if (document.readyState === 'complete') start3d(); else window.addEventListener('load', start3d);
   window.__hilal = { v: V, S: S, go: go, pickFilm: pickFilm, toggleSeat: toggleSeat, viewFrom: viewFrom, viewMap: viewMap, GL: GL };

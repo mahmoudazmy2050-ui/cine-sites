@@ -112,7 +112,7 @@ function initFilm() {
   /* ---------- ghost wireframe tower ---------- */
   const ghostPts = [];
   const gw = W / 2;
-  const ghostTop = 11;
+  const ghostTop = 7.5;
   for (let f = 0; f <= 36; f++) {
     const y = (f / 36) * ghostTop;
     ghostPts.push(-gw, y, -gw, gw, y, -gw, gw, y, -gw, gw, y, gw, gw, y, gw, -gw, y, gw, -gw, y, gw, -gw, y, -gw);
@@ -306,8 +306,8 @@ function initFilm() {
 
   /* ---------- camera path ---------- */
   const CAM = [
-    { p: [13.5, 7.4, 18.5], t: [0.3, 2.6, 0] },
-    { p: [11.6, 6.2, 16.0], t: [0.3, 2.2, 0] },
+    { p: [8.1, 7.0, 11.2], t: [0.3, 3.85, 0] },
+    { p: [7.9, 6.6, 11.0], t: [0.3, 3.5, 0] },
     { p: [5.0, 2.0, 7.6], t: [0.3, -1.4, 0] },
     { p: [7.0, 5.0, 10.2], t: [0.4, 0.6, 0] },
     { p: [6.4, 9.2, 9.4], t: [0.4, 4.2, 0] },

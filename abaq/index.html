@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عبق — زهرة واحدة، ثلاثة خيوط</title>
+<meta name="description" content="عبق: زيت كمكومادي نباتي للوجه. ستة عشر نباتا تنقع واحدا وعشرين يوما في زيت السمسم، وتختم بالزعفران.">
+<meta name="theme-color" content="#f7f1ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Kufi+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">
+    <span class="brand__word">عبق</span>
+    <span class="brand__sub">زيت كمكومادي</span>
+  </a>
+  <div class="nav__right">
+    <span class="nav__count" id="navCount">٠٠</span>
+    <button class="nav__menu" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">
+      <span class="nav__bars" aria-hidden="true"><i></i><i></i></span>
+      <span>القائمة</span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menuPanel" hidden>
+  <div class="menu__inner">
+    <a href="#film"><span>٠١</span>الزهرة</a>
+    <a href="#slow"><span>٠٢</span>البطء</a>
+    <a href="#steps"><span>٠٣</span>أربع خطوات</a>
+    <a href="#botanicals"><span>٠٤</span>ستة عشر نباتا</a>
+    <a href="#numbers"><span>٠٥</span>الأرقام</a>
+    <a href="#voices"><span>٠٦</span>بكلماتهم</a>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- ============ 01 — THE FILM ============ -->
+  <section class="film" id="film">
+    <div class="film__stage">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <div class="film__grain" aria-hidden="true"></div>
+      <div class="film__vignette" aria-hidden="true"></div>
+
+      <div class="film__top">
+        <p class="film__kicker" id="filmKicker">دفعة ٠٤ — ١٥ مل · ٢٠٢٦</p>
+        <div class="film__intro">
+          <p>زهرة واحدة تعطي ثلاثة خيوط. ستة عشر نباتا تنقع واحدا وعشرين يوما. لا شيء يستعجل.</p>
+          <a class="pill" href="#product">اقرأ الزيت <i aria-hidden="true">←</i></a>
+        </div>
+      </div>
+
+      <div class="film__bottom">
+        <div class="film__meter">
+          <span class="film__label" id="stageLabel">الزهرة</span>
+          <span class="film__idx" id="stageIdx">01 <i>/ 08</i></span>
+          <div class="film__bar"><span id="filmBar"></span></div>
+        </div>
+        <p class="film__scroll" id="filmScroll">انزل مع الزهرة <i aria-hidden="true">↓</i></p>
+        <div class="film__spec" id="filmSpec">
+          <span>الزهرة · كمكومادي</span>
+          <span>النقع · 21 يوما</span>
+          <span>الختم · زعفران</span>
+        </div>
+      </div>
+
+      <div class="film__scrim" aria-hidden="true"></div>
+
+      <div class="film__copy" id="filmCopy">
+
+        <article class="beat is-on" data-beat="0">
+          <h1 class="beat__mark">عبق</h1>
+          <p class="beat__line">أندر العود، لبشرتك.</p>
+        </article>
+
+        <article class="beat" data-beat="1">
+          <p class="beat__eyebrow">٠٢ — الزهرة</p>
+          <ul class="badges">
+            <li class="badge badge--lilac"><b>٣</b><small>خيوط</small></li>
+            <li class="badge badge--cream"><b>١٩<span>ك</span></b><small>زهرة لكل كيلو</small></li>
+            <li class="badge badge--crimson"><b>١٦</b><small>نباتا</small></li>
+            <li class="badge badge--ink"><b>٢١</b><small>يوما</small></li>
+          </ul>
+          <p class="beat__note">كل زهرة تقطف في فجر واحد، وتستخدم في اليوم نفسه.</p>
+        </article>
+
+        <article class="beat" data-beat="2">
+          <h2 class="beat__title">ثلاثة خيوط.<br><em>زهرة واحدة.</em></h2>
+          <p class="beat__note">الخيوط الثلاثة هي كل ما يستخرج من الزهرة. الباقي يعاد إلى الأرض.</p>
+        </article>
+
+        <article class="beat" data-beat="3">
+          <h2 class="beat__title">يمتلئ<br><em>ببطء.</em></h2>
+          <div class="tally">
+            <span class="tally__k">الدفعة</span><span class="tally__v"><b id="tBatch">٠٤</b></span>
+            <span class="tally__k">الزيت</span><span class="tally__v"><b id="tOil">١٥</b><i>مل</i></span>
+          </div>
+        </article>
+
+        <article class="beat" data-beat="4">
+          <h2 class="beat__title beat__title--huge">كمكومادي.</h2>
+          <p class="beat__note">زيت الزعفران والكركم، كما وصف قبل ألف سنة، بنفس البطء.</p>
+        </article>
+
+        <article class="beat" data-beat="5">
+          <h2 class="beat__title">ابق<br><em>متوهجا.</em></h2>
+        </article>
+
+        <article class="beat" data-beat="6">
+          <h2 class="beat__title">علبة<br><em>تستحق أن تحتفظ.</em></h2>
+          <p class="beat__note">كرتون مطبوع بالحرارة، بطبقة داخلية تحمي الزيت من الضوء.</p>
+        </article>
+
+        <article class="beat" data-beat="7">
+          <h2 class="beat__title">البطء<br><em>هو الفكرة كلها.</em></h2>
+        </article>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 02 — SLOW (dark panel) ============ -->
+  <section class="slow" id="slow">
+    <div class="slow__inner">
+      <p class="eyebrow eyebrow--dark">٠٢ — البطء</p>
+      <p class="slow__line" id="slowLine">
+        <span class="w">ستة</span> <span class="w">عشر</span> <span class="w">نباتا،</span>
+        <span class="w">تنقع</span> <span class="w">واحدا</span> <span class="w">وعشرين</span> <span class="w">يوما</span>
+        <span class="w">في</span> <span class="w">زيت</span> <span class="w">السمسم،</span>
+        <span class="w">ثم</span> <span class="w">تختم</span> <span class="w">بالزعفران.</span>
+      </p>
+      <div class="slow__foot">
+        <div class="slow__stats">
+          <div><b>٢١</b><span>يوم نقع</span></div>
+          <div><b>١٦</b><span>نباتا</span></div>
+          <div><b>٠٤</b><span>غرام زعفران</span></div>
+        </div>
+        <p class="slow__sig">— يصنع في دفعات من ٤٠٠ زجاجة</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 — FOUR STEPS ============ -->
+  <section class="steps" id="steps">
+    <div class="sec-head">
+      <p class="eyebrow">٠٣ — الطريقة</p>
+      <h2 class="h2">أربع خطوات،<br><em>توهج واحد.</em></h2>
+      <p class="sec-head__note">الروتين كله أربع خطوات، وأربع دقائق. الترتيب هو الفرق.</p>
+    </div>
+    <ol class="step-list" id="stepList">
+      <li class="step"><span class="step__n">٠١</span><h3>نظف</h3><p>غسول لطيف، ماء فاتر. البشرة النظيفة تشرب أكثر.</p></li>
+      <li class="step"><span class="step__n">٠٢</span><h3>قطر</h3><p>ثلاث قطرات في راحة اليد، لا على الوجه مباشرة.</p></li>
+      <li class="step"><span class="step__n">٠٣</span><h3>اضغط</h3><p>بأطراف الأصابع، من المنتصف إلى الخارج، بلا فرك.</p></li>
+      <li class="step"><span class="step__n">٠٤</span><h3>انتظر</h3><p>دقيقتان قبل أي شيء آخر. الزيت يحتاج وقته ليدخل.</p></li>
+    </ol>
+    <div class="slowpanels">
+      <div class="panel panel--lilac"><b>٢١</b><span>يوم نقع</span></div>
+      <div class="panel panel--blush"><b>٠٤</b><span>غرام زعفران</span></div>
+      <div class="panel panel--cream"><b>١٥</b><span>مل في القارورة</span></div>
+    </div>
+    <p class="slowline">البطء هو الفكرة كلها.</p>
+  </section>
+
+  <!-- ============ 04 — BOTANICALS ============ -->
+  <section class="botanicals" id="botanicals">
+    <div class="sec-head">
+      <p class="eyebrow">٠٤ — النباتات</p>
+      <h2 class="h2">ستة عشر،<br><em>لا أكثر.</em></h2>
+      <p class="sec-head__note">كل واحد منها له دور واحد. لا شيء هنا للحشو.</p>
+    </div>
+    <ul class="bot-list">
+      <li><b>الزعفران</b><span>اللون</span></li>
+      <li><b>الكركم</b><span>التوهج</span></li>
+      <li><b>الصندل</b><span>التهدئة</span></li>
+      <li><b>اللوتس</b><span>الملمس</span></li>
+      <li><b>الورد</b><span>الشد</span></li>
+      <li><b>البابونج</b><span>الاحمرار</span></li>
+      <li><b>الحلبة</b><span>التغذية</span></li>
+      <li><b>الأرز</b><span>التوازن</span></li>
+    </ul>
+    <p class="bot-more">وثمانية أخرى، كلها مذكورة على العلبة بأسمائها اللاتينية.</p>
+  </section>
+
+  <!-- ============ 05 — NUMBERS ============ -->
+  <section class="numbers" id="numbers">
+    <p class="eyebrow eyebrow--dark">٠٥ — الأرقام</p>
+    <div class="num-row">
+      <div><b id="nBig">١٥٠٬٠٠٠</b><span>زهرة لكل دفعة</span></div>
+      <div><b>١٦</b><span>نباتا</span></div>
+      <div><b>٢١</b><span>يوما</span></div>
+      <div><b>٠</b><span>إضافات صناعية</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 06 — VOICES ============ -->
+  <section class="voices" id="voices">
+    <div class="sec-head">
+      <p class="eyebrow">٠٦ — بكلماتهم</p>
+      <h2 class="h2">بكلمات<br><em>من استخدمه.</em></h2>
+    </div>
+    <div class="quotes">
+      <figure class="quote"><blockquote>«أسبوعان، ولاحظت الفرق في المرآة لا في الصورة.»</blockquote><figcaption>ياسمين ح. <span>بشرة مختلطة · ٦ أسابيع</span></figcaption></figure>
+      <figure class="quote"><blockquote>«ريحته خشب وزعفران، لا عطر. هذا ما جعلني أستمر.»</blockquote><figcaption>عمر ش. <span>بشرة دهنية · ٣ أشهر</span></figcaption></figure>
+      <figure class="quote"><blockquote>«القطارة نفسها تقول لك: قطرات، لا كميات.»</blockquote><figcaption>نور ع. <span>بشرة جافة · شهران</span></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ============ 07 — PRODUCT ============ -->
+  <section class="product" id="product">
+    <div class="product__grid">
+      <div class="product__art"><img class="product__shot" src="img/bottle.png" width="464" height="1016" alt="قارورة عبق، ١٥ مل"></div>
+      <div class="product__info">
+        <p class="eyebrow">٠٧ — الزيت</p>
+        <h2 class="h2">زيت كمكومادي<br><em>مركز.</em></h2>
+        <p class="product__note">١٥ مل. ثلاث قطرات صباحا ومساء تكفي ستة أسابيع. يحفظ بعيدا عن الضوء المباشر.</p>
+        <div class="product__buy">
+          <span class="product__price">١٬٤٥٠ ج.م</span>
+          <a class="pill" href="#product">أضف إلى الحقيبة <i aria-hidden="true">←</i></a>
+        </div>
+        <dl class="product__specs">
+          <div><dt>الحجم</dt><dd>١٥ مل</dd></div>
+          <div><dt>الدفعة</dt><dd>٠٤ · ٢٠٢٦</dd></div>
+          <div><dt>الاستخدام</dt><dd>٦ أسابيع</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="foot" id="foot">
+    <div class="foot__cta">
+      <p class="eyebrow eyebrow--dark">الخطوة القادمة</p>
+      <h2 class="foot__ask">خذ وقتك،<br><em>وخذ الزيت.</em></h2>
+      <a class="pill pill--big" href="mailto:hello@abaq.eg">اطلب دفعة ٠٤ <i aria-hidden="true">←</i></a>
+    </div>
+    <div class="foot__grid">
+      <div><h3>الاستوديو</h3><p>٧ شارع البطالسة،<br>الإسكندرية، مصر</p><p class="foot__mono">+20 3 486 2200</p></div>
+      <div><h3>المنتج</h3><a href="#product">زيت كمكومادي</a><a href="#steps">الطريقة</a><a href="#botanicals">النباتات</a></div>
+      <div><h3>الشركة</h3><a href="#slow">البطء</a><a href="#voices">بكلماتهم</a><a href="#foot">الوظائف</a></div>
+      <div><h3>المتابعة</h3><a href="#foot">إنستغرام</a><a href="#foot">نشرة الدفعات</a></div>
+    </div>
+    <div class="foot__word" aria-hidden="true">عبق</div>
+    <div class="foot__legal"><span>عبق للعناية النباتية · س.ت ٨٨٤٢</span><span>© ٢٠٢٦</span></div>
+  </footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

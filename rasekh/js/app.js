@@ -306,8 +306,8 @@ function initFilm() {
 
   /* ---------- camera path ---------- */
   const CAM = [
-    { p: [8.4, 4.8, 12.0], t: [0.3, -0.6, 0] },
-    { p: [7.2, 3.9, 10.2], t: [0.3, -0.5, 0] },
+    { p: [13.5, 7.4, 18.5], t: [0.3, 2.6, 0] },
+    { p: [11.6, 6.2, 16.0], t: [0.3, 2.2, 0] },
     { p: [5.0, 2.0, 7.6], t: [0.3, -1.4, 0] },
     { p: [7.0, 5.0, 10.2], t: [0.4, 0.6, 0] },
     { p: [6.4, 9.2, 9.4], t: [0.4, 4.2, 0] },
@@ -386,6 +386,7 @@ function initFilm() {
     const nFloors = Math.max(0, Math.round(reveal));
     slabs.count = nFloors;
     const coreH = Math.max(0.001, nFloors * FH + FH * 2.6);
+    core.visible = nFloors > 0;
     core.scale.y = coreH;
     core.position.y = coreH / 2;
 

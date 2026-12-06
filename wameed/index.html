@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>واميض — ألماس يُقرأ بالميكرون</title>
+<meta name="description" content="واميض: بيت مجوهرات في الإسكندرية. كل حجر يُقرأ بالميكرون، يُقطع في أنتويرب، ويُركَّب باليد في الإسكندرية، ويُتتبَّع من الخام إلى الخاتم.">
+<meta name="theme-color" content="#0a0908">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top">
+    <span class="brand__mark" aria-hidden="true">✦</span>
+    <span class="brand__box">
+      <span class="brand__word">واميض</span>
+      <span class="brand__sub">مجوهرات ألماس</span>
+    </span>
+  </a>
+  <div class="nav__right">
+    <span class="nav__count" id="navCount">٠٠</span>
+    <button class="nav__menu" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">
+      <span class="nav__bars" aria-hidden="true"><i></i><i></i></span>
+      <span>القائمة</span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menuPanel" hidden>
+  <div class="menu__inner">
+    <a href="#film"><span>٠١</span>الحجر</a>
+    <a href="#promise"><span>٠٢</span>الوعد</a>
+    <a href="#collection"><span>٠٣</span>المجموعة</a>
+    <a href="#design"><span>٠٤</span>صمّم قطعتك</a>
+    <a href="#craft"><span>٠٥</span>الحرفة</a>
+    <a href="#voices"><span>٠٦</span>بكلماتهم</a>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- ============ 01 — THE FILM ============ -->
+  <section class="film" id="film">
+    <div class="film__stage">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <svg class="film__arcs" viewBox="0 0 1000 1000" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="0.6">
+          <circle cx="500" cy="500" r="470" class="a"/>
+          <circle cx="500" cy="500" r="360" class="a"/>
+          <circle cx="500" cy="500" r="250" class="a"/>
+          <path d="M500 30 L500 970 M30 500 L970 500" class="a"/>
+          <path d="M500 130 L620 500 L500 870 L380 500 Z" class="a"/>
+          <path d="M500 210 L500 790 M300 500 L700 500" class="a"/>
+        </g>
+      </svg>
+      <div class="film__vignette" aria-hidden="true"></div>
+
+      <!-- persistent chrome -->
+      <div class="film__top">
+        <p class="film__kicker" id="filmKicker">ن° ٠١ — حجر واميض المنفرد</p>
+        <div class="film__intro">
+          <p>كل حجر في واميض يبدأ بلورًا مطفيًا أقدم من القارات. يُقرأ، يُقطع في أنتويرب، ويُركَّب باليد في الإسكندرية.</p>
+          <a class="pill" href="#design">صمّم قطعتك <i aria-hidden="true">←</i></a>
+        </div>
+      </div>
+
+      <div class="film__bottom">
+        <div class="film__spec" id="filmSpec">
+          <span>خام · ٢٫١٤ قيراط</span>
+          <span>بلورة ثمانية الأوجه</span>
+          <span>النوع IIa</span>
+        </div>
+        <p class="film__scroll" id="filmScroll">انزل لتقرأ الحجر <i aria-hidden="true">↓</i></p>
+      </div>
+
+      <!-- beats -->
+      <div class="film__copy" id="filmCopy">
+        <article class="beat is-on" data-beat="0">
+          <h1 class="beat__line1"><span>من الضغطِ</span><span>وُلد.</span></h1>
+          <p class="beat__line2"><em>وباليدِ رُكِّب.</em></p>
+        </article>
+        <article class="beat" data-beat="1">
+          <p class="beat__eyebrow">٠٢ — المسح</p>
+          <h2 class="beat__title">يُقرأ<br><em>بالميكرون.</em></h2>
+          <p class="beat__depth">العمق <b id="depthOut">0.000</b> <small>MM</small></p>
+          <ul class="beat__read">
+            <li>مسح ثلاثي الأبعاد · ١٫٢ مليون نقطة</li>
+            <li>خطة القطع · مستدير لامع</li>
+            <li>المردود · ٤٨٪ من الخام</li>
+            <li>الشوائب المرصودة · ٣ في السطح</li>
+          </ul>
+        </article>
+        <article class="beat" data-beat="2">
+          <h2 class="beat__title beat__title--wide">سبعةٌ<br><em>وخمسون وجهًا.</em></h2>
+        </article>
+        <article class="beat" data-beat="3">
+          <p class="beat__eyebrow">٠٤ — التركيب</p>
+          <h2 class="beat__title">تُركَّب باليد،<br><em>في الإسكندرية.</em></h2>
+        </article>
+        <article class="beat" data-beat="4">
+          <h2 class="beat__title beat__title--huge">لكِ، <em>للأبد.</em></h2>
+        </article>
+        <article class="beat" data-beat="5">
+          <p class="beat__eyebrow">٠٦ — العلبة</p>
+          <h2 class="beat__title">تُسلَّم<br><em>كأنها إرث.</em></h2>
+          <p class="beat__note">علبة قطيفة خضراء، داخل درج مطبوع بورق مقوّى مغلّف باليد، بحزام مذهّب.</p>
+        </article>
+      </div>
+
+      <!-- stage meter -->
+      <div class="film__meter">
+        <span class="film__label" id="stageLabel">الخام</span>
+        <span class="film__idx" id="stageIdx">٠١ <i>/ ٠٦</i></span>
+        <div class="film__bar"><span id="filmBar"></span></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ 05 — PROMISE ============ -->
+  <section class="promise" id="promise">
+    <p class="eyebrow eyebrow--center">٠٥ — وعدنا</p>
+    <p class="promise__line" id="promiseLine">
+      <span class="w">كل</span> <span class="w">حجر</span> <span class="w">في</span> <span class="w">واميض</span>
+      <span class="w">يُقطع</span> <span class="w">في</span> <span class="w pillw">أنتويرب</span><span class="w">،</span>
+      <span class="w">ويُركَّب</span> <span class="w">باليد</span> <span class="w">في</span> <span class="w">الإسكندرية،</span>
+      <span class="w">ويُتتبَّع</span> <span class="w">من</span> <span class="w">الخام</span> <span class="w">إلى</span> <span class="w">الخاتم</span>
+      <span class="w">—</span> <span class="w">لتعرف</span> <span class="w">بالضبط</span> <span class="w">ما</span> <span class="w">تلبسه.</span>
+    </p>
+    <div class="promise__meta">
+      <span>٠٥ / وعدنا</span>
+      <a href="#craft" class="promise__link">اقرأ الحرفة <i aria-hidden="true">←</i></a>
+    </div>
+  </section>
+
+  <!-- ============ 06 — COLLECTION ============ -->
+  <section class="collection" id="collection">
+    <div class="sec-head">
+      <p class="eyebrow">٠٦ — المجموعة</p>
+      <h2 class="h2">أربع طرق<br><em>لتقول للأبد.</em></h2>
+      <p class="sec-head__note">أربع قطع، كل واحدة بحجر واحد. اضغط على أي قطعة لتقرأ ورقتها.</p>
+    </div>
+    <div class="pieces" id="pieces">
+      <article class="piece" data-piece="0">
+        <button class="piece__hit" aria-expanded="false" aria-label="سُهى — اقرأ الورقة"></button>
+        <div class="piece__art"><span class="gem g1"></span></div>
+        <div class="piece__info">
+          <h3>سُهى</h3>
+          <p>مستدير · ١٫٢ قيراط</p>
+          <span class="piece__price">١٨٤٬٠٠٠ ج.م</span>
+        </div>
+        <div class="piece__sheet">
+          <p>حجر واحد، ستة مخالب، ولا شيء آخر. القطعة التي تُلبس كل يوم ولا تُنسى.</p>
+          <dl><div><dt>اللون</dt><dd>D</dd></div><div><dt>النقاء</dt><dd>VVS1</dd></div><div><dt>القطع</dt><dd>Excellent</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece" data-piece="1">
+        <button class="piece__hit" aria-expanded="false" aria-label="نَجم — اقرأ الورقة"></button>
+        <div class="piece__art"><span class="gem g2"></span></div>
+        <div class="piece__info">
+          <h3>نَجم</h3>
+          <p>بيضاوي · ٠٫٩ قيراط</p>
+          <span class="piece__price">١٤٢٬٠٠٠ ج.م</span>
+        </div>
+        <div class="piece__sheet">
+          <p>حجر طويل يجمع الضوء في نقطة واحدة. خفيف على اليد، ثقيل في الذاكرة.</p>
+          <dl><div><dt>اللون</dt><dd>E</dd></div><div><dt>النقاء</dt><dd>VS1</dd></div><div><dt>القطع</dt><dd>Excellent</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece" data-piece="2">
+        <button class="piece__hit" aria-expanded="false" aria-label="هِلال — اقرأ الورقة"></button>
+        <div class="piece__art"><span class="gem g3"></span></div>
+        <div class="piece__info">
+          <h3>هِلال</h3>
+          <p>أميرال · ١٫٥ قيراط</p>
+          <span class="piece__price">٢٦٨٬٠٠٠ ج.م</span>
+        </div>
+        <div class="piece__sheet">
+          <p>خطوط مستقيمة داخل حجر. الهدوء الذي لا يحتاج أن يلمع ليُلاحَظ.</p>
+          <dl><div><dt>اللون</dt><dd>D</dd></div><div><dt>النقاء</dt><dd>VVS2</dd></div><div><dt>القطع</dt><dd>Excellent</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece" data-piece="3">
+        <button class="piece__hit" aria-expanded="false" aria-label="قَطرة — اقرأ الورقة"></button>
+        <div class="piece__art"><span class="gem g4"></span></div>
+        <div class="piece__info">
+          <h3>قَطرة</h3>
+          <p>كمثرى · ٠٫٧ قيراط</p>
+          <span class="piece__price">١١٦٬٠٠٠ ج.م</span>
+        </div>
+        <div class="piece__sheet">
+          <p>قطرة توقّفت في الهواء. تُحرَّك مع كل حركة يد.</p>
+          <dl><div><dt>اللون</dt><dd>F</dd></div><div><dt>النقاء</dt><dd>VS2</dd></div><div><dt>القطع</dt><dd>Very Good</dd></div></dl>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 07 — DESIGN YOURS ============ -->
+  <section class="design" id="design">
+    <div class="design__head">
+      <p class="eyebrow">٠٧ — صمّم قطعتك</p>
+      <h2 class="h2">حجرك،<br><em>وخاتمك.</em></h2>
+    </div>
+    <div class="design__grid">
+      <div class="design__stage">
+        <span class="design__live">حيّ · اسحب لتدوير</span>
+        <canvas id="ringCanvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="design__panel">
+        <div class="ctl">
+          <div class="ctl__head"><span>٠١ — الشكل</span><b id="shapeName">مستدير لامع</b></div>
+          <div class="ctl__tiles" data-group="shape">
+            <button class="tile is-on" data-val="round" data-add="0"><span class="tile__ic ic-round"></span><span>مستدير</span></button>
+            <button class="tile" data-val="oval" data-add="18000"><span class="tile__ic ic-oval"></span><span>بيضاوي</span></button>
+            <button class="tile" data-val="emerald" data-add="42000"><span class="tile__ic ic-em"></span><span>أميرال</span></button>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl__head"><span>٠٢ — المعدن</span><b id="metalName">ذهب أصفر ١٨</b></div>
+          <div class="ctl__swatches" data-group="metal">
+            <button class="sw is-on" data-val="yellow" data-add="0" style="--sw:#c9a24a" aria-label="ذهب أصفر"></button>
+            <button class="sw" data-val="rose" data-add="6500" style="--sw:#d9a08c" aria-label="ذهب وردي"></button>
+            <button class="sw" data-val="white" data-add="6500" style="--sw:#dfe3e6" aria-label="ذهب أبيض"></button>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl__head"><span>٠٣ — القيراط</span><b><span id="caratOut">1.00</span> <small>ct</small></b></div>
+          <input class="range" id="carat" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="القيراط">
+          <div class="range__scale"><span>٠٫٥٠</span><span>١٫٠٠</span><span>١٫٥٠</span><span>٢٫٠٠</span></div>
+        </div>
+        <div class="design__total">
+          <span>السعر التقديري</span>
+          <b id="total">١٤٧٬٠٠٠ ج.م</b>
+        </div>
+        <p class="design__fine">يشمل الحجر والإطار والتركيب. يُثبَّت السعر عند الطلب، ويُعتمد التصميم قبل التنفيذ.</p>
+        <a class="pill pill--gold" href="#craft">اطلب تصميمك <i aria-hidden="true">←</i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 08 — THE CRAFT ============ -->
+  <section class="craft" id="craft">
+    <div class="craft__grid">
+      <div class="craft__sticky">
+        <p class="eyebrow">٠٨ — الحرفة</p>
+        <h2 class="h2">من أنتويرب<br><em>إلى الإسكندرية.</em></h2>
+        <div class="craft__stat">
+          <b id="craftNum">0.01</b>
+          <span id="craftUnit">مم — نقش</span>
+        </div>
+        <div class="craft__steps" id="craftSteps">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <p class="craft__stepLabel" id="craftStepLabel">الخطوة ١ من ٥ — القطع</p>
+      </div>
+      <div class="craft__cards" id="craftCards">
+        <article class="ccard" data-num="0.01" data-unit="مم — نقش" data-step="الخطوة ١ من ٥ — القطع">
+          <div class="ccard__art"><span class="gem g1"></span></div>
+          <h3>القطع</h3>
+          <p>القطع هو ما يمنح الحجر حياته. لو زاد الميل درجة واحدة، يموت الضوء في الوسط.</p>
+        </article>
+        <article class="ccard" data-num="6.52" data-unit="مم — عمق" data-step="الخطوة ٢ من ٥ — القياس">
+          <div class="ccard__art"><span class="gem g3"></span></div>
+          <h3>القياس</h3>
+          <p>خطّ ليزر يمرّ على الحجر كاملًا، وكل نقطة تُقاس وتُسجَّل في ملف الحجر.</p>
+        </article>
+        <article class="ccard" data-num="1.00" data-unit="قيراط — وزن" data-step="الخطوة ٣ من ٥ — التركيب">
+          <div class="ccard__art"><span class="gem g2"></span></div>
+          <h3>يُركَّب في الإسكندرية</h3>
+          <p>الإطار يُصبّ في ذهب ١٨، ثم تُرفع الكراسي وتُنحنى المخالب على الحجر تحت المكبّر.</p>
+        </article>
+        <article class="ccard" data-num="1200" data-unit="جرام — ورق" data-step="الخطوة ٤ من ٥ — الفحص والنقش">
+          <div class="ccard__art"><span class="gem g4"></span></div>
+          <h3>يُفحص ويُنقش</h3>
+          <p>رقم الحجر يُنقش على الجانب الداخلي للخاتم، ويُطابق ورقة الشهادة قبل الخروج.</p>
+        </article>
+        <article class="ccard" data-num="3.4" data-unit="ثانية — فتح" data-step="الخطوة ٥ من ٥ — التغليف كإرث">
+          <div class="ccard__art"><span class="gem g1"></span></div>
+          <h3>يُغلَّف كإرث</h3>
+          <p>علبة قطيفة خضراء داخل درج مطبوع على ورق مقوّى ١٢٠٠ جرام، مغلّف باليد.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 09 — IN THEIR WORDS ============ -->
+  <section class="voices" id="voices">
+    <div class="voices__grid">
+      <div class="voices__left">
+        <p class="eyebrow">٠٩ — بكلماتهم</p>
+        <h2 class="h2 h2--xl">قالت<br><em>نعم.</em></h2>
+        <p class="voices__note">أكثر من ١٢٠٠ قطعة خرجت من الورشة، وكل واحدة منها تعرف صاحبها.</p>
+        <div class="voices__nav">
+          <span id="voiceIdx">٠١ <i>/ ٠٣</i></span>
+          <div class="voices__arrows">
+            <button id="voicePrev" aria-label="السابق">→</button>
+            <button id="voiceNext" aria-label="التالي">←</button>
+          </div>
+        </div>
+      </div>
+      <div class="voices__right" id="voiceCards">
+        <article class="vcard">
+          <blockquote>«قعدت أقرأ الورقة أكتر من مرة. أول مرة أشوف حد يشرحلي حجري بالشكل ده.»</blockquote>
+          <p class="vcard__who">مريم ع. — الإسكندرية</p>
+          <span class="vcard__tag">سُهى · ١٫٢ قيراط</span>
+        </article>
+        <article class="vcard">
+          <blockquote>«الخاتم خفيف على الإيد بشكل مش متوقع. مش بيحسّسك إنك لابس حاجة غالية، بيحسّسك إنك لابس حاجة صح.»</blockquote>
+          <p class="vcard__who">أحمد س. — القاهرة</p>
+          <span class="vcard__tag">نَجم · ٠٫٩ قيراط</span>
+        </article>
+        <article class="vcard">
+          <blockquote>«اتأخر يوم عن الميعاد، وكلموني هم قبل ما أكلمهم. ده اللي خلاني أثق.»</blockquote>
+          <p class="vcard__who">نهى م. — الجيزة</p>
+          <span class="vcard__tag">هِلال · ١٫٥ قيراط</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot" id="visit">
+  <div class="foot__top">
+    <div class="foot__cta">
+      <p class="eyebrow">الزيارة</p>
+      <h2 class="h2">تعالَ تشوف الحجر<br><em>بعينك.</em></h2>
+      <div class="foot__actions">
+        <a class="pill pill--gold" href="https://wa.me/201000000000">احجز ساعة لك وحدك <i aria-hidden="true">←</i></a>
+        <a class="pill" href="tel:+201000000000">اتصل</a>
+      </div>
+    </div>
+    <div class="foot__info">
+      <dl>
+        <div><dt>المعرض</dt><dd>سموحة — شارع فوزي معاذ، الإسكندرية</dd></div>
+        <div><dt>المواعيد</dt><dd>السبت – الخميس · ١١ص – ٨م</dd></div>
+        <div><dt>الرقم</dt><dd dir="ltr">+20 100 000 0000</dd></div>
+      </dl>
+      <form class="foot__form" onsubmit="return false">
+        <label for="mail">رسالة واحدة في الشهر، لا أكثر</label>
+        <div class="foot__row">
+          <input id="mail" type="email" placeholder="بريدك" autocomplete="email">
+          <button type="submit" aria-label="اشترك">←</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="foot__word" aria-hidden="true">واميض</div>
+  <div class="foot__base">
+    <span>© ٢٠٢٦ واميض — بيت مجوهرات</span>
+    <span>الإسكندرية، مصر</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

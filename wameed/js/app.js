@@ -90,12 +90,12 @@ function buildGemGeometry(R = 1, tableR = 0.5, crownH = 0.14, pavH = 0.43, seg =
 }
 
 function buildRoughGeometry() {
-  const geo = new THREE.OctahedronGeometry(1.25, 0);
+  const geo = new THREE.OctahedronGeometry(1.15, 1);
   const p = geo.attributes.position;
   const v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    const n = 1 + Math.sin(v.x * 3.1) * 0.06 + Math.cos(v.y * 2.7) * 0.07 + Math.sin(v.z * 3.9) * 0.05;
+    const n = 1 + Math.sin(v.x * 3.1) * 0.11 + Math.cos(v.y * 2.7) * 0.12 + Math.sin(v.z * 3.9) * 0.09;
     v.multiplyScalar(n);
     v.x *= 1.06; v.y *= 1.12; v.z *= 0.96;
     p.setXYZ(i, v.x, v.y, v.z);
@@ -304,7 +304,8 @@ function initFilm() {
     roughMat.opacity = 1 - roughOut;
     roughMat.transmission = 0.82;
     rough.rotation.y = S.t * 0.22 + p * 2.4;
-    rough.rotation.x = Math.sin(p * 3) * 0.12 - 0.05;
+    rough.rotation.x = 0.42 + Math.sin(p * 3) * 0.1;
+    rough.rotation.z = 0.18 + Math.cos(p * 2) * 0.08;
     rough.position.y = 0.02 + Math.sin(p * 5) * 0.02;
 
     /* ---------- stage 1: LASER SCAN ---------- */

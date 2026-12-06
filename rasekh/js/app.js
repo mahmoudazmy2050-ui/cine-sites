@@ -120,7 +120,7 @@ function initFilm() {
   for (const sx of [-gw, gw]) for (const sz of [-gw, gw]) ghostPts.push(sx, 0, sz, sx, ghostTop, sz);
   const ghostGeo = new THREE.BufferGeometry();
   ghostGeo.setAttribute('position', new THREE.Float32BufferAttribute(ghostPts, 3));
-  const ghostMat = new THREE.LineBasicMaterial({ color: 0x8fa3b4, transparent: true, opacity: 0.5 });
+  const ghostMat = new THREE.LineBasicMaterial({ color: 0x6f8598, transparent: true, opacity: 0.5 });
   const ghost = new THREE.LineSegments(ghostGeo, ghostMat);
   scene.add(ghost);
 
@@ -369,7 +369,7 @@ function initFilm() {
     /* ghost tower: visible early, fades as the pit opens */
     const ghostAmt = stage < 2 ? 1 : stage === 2 ? 1 - local : 0;
     ghost.visible = ghostAmt > 0.01;
-    ghostMat.opacity = 0.5 * ghostAmt;
+    ghostMat.opacity = (innerWidth < 700 ? 0.92 : 0.55) * ghostAmt;
 
     /* pit */
     const pitIn = stage === 2 ? ease(local) : stage > 2 ? 1 : 0;
@@ -450,8 +450,9 @@ function initFilm() {
     currentP += (targetP - currentP) * 0.34;
     applyFilm(currentP);
     /* slow breathing on the whole stage */
-    gridNear.material.opacity = (0.8 + Math.sin(t * 0.6) * 0.06) * (1 - currentNight * 0.8);
-    gridFar.material.opacity = 0.7 * (1 - currentNight * 0.85);
+    const narrowK = innerWidth < 700 ? 0.28 : 1;
+    gridNear.material.opacity = (0.8 + Math.sin(t * 0.6) * 0.06) * (1 - currentNight * 0.8) * narrowK;
+    gridFar.material.opacity = 0.7 * (1 - currentNight * 0.85) * narrowK;
     renderer.render(scene, camera);
     requestAnimationFrame(render);
   }
@@ -567,6 +568,8 @@ ScrollTrigger.create({
     const n = Math.floor(self.progress * mWords.length * 1.3);
     mWords.forEach((w, i) => w.classList.toggle('on', i < n));
   },
+  onLeave: () => mWords.forEach((w) => w.classList.add('on')),
+  onLeaveBack: () => mWords.forEach((w) => w.classList.remove('on')),
 });
 
 /* ============================================================

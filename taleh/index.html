@@ -727,7 +727,7 @@ function initFilm(canvas, opts = {}) {
   }
 
   const NIGHT = new THREE.Color(0x05070f), DAWN = new THREE.Color(0x241206);
-  let scrollP = 0, cur = 0, auto = 0, acc = 0;
+  let scrollP = 0, cur = 0, auto = 0, acc = 0, wasAway = false;
 
   function resize() {
     renderer.setPixelRatio(QL[qi]);
@@ -779,6 +779,9 @@ function initFilm(canvas, opts = {}) {
     acc += dt;
     if (raw < 250) { fS += raw; fN++; if (fN >= 45) { const av = fS / fN; fN = 0; fS = 0; if (av > 17.4 && qi < QL.length - 1) { qi++; resize(); } } }
 
+    // back at the top means rewind: the film returns to its first frame and the drift starts again
+    if (scrollP >= 0.02) wasAway = true;
+    else if (wasAway) { wasAway = false; auto = 0; cur = 0; }
     auto = Math.min(auto + dt * (reduce ? 0 : 0.0105), 0.62);
     const u = clamp01(scrollP + auto * (1 - scrollP) * 0.55);
     cur += (u - cur) * (1 - Math.exp(-dt * 9));
@@ -1294,7 +1297,7 @@ function beats(p) {
 }
 
 fontsReady.then(() => {
-  film = window.__initFilm(canvas, { onBeat: (p, sp) => beats(sp) });
+  film = window.__initFilm(canvas, { onBeat: beats });
   updateFilmUI(0);
   ScrollTrigger.refresh();
 });

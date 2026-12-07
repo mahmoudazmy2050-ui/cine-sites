@@ -387,55 +387,108 @@ function tex(c) {
   return t;
 }
 
-/* a roof slope seen in perspective: ribs converge, near ribs dark and wide */
+/* a roof slope seen in perspective: dark slate, dawn raking the ridge,
+   ribs as grooves in the surface rather than lines on it */
 function roofTexture() {
-  const w = 640, h = 400;
+  const w = 720, h = 460;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
+  const vpx = w * 0.50;
+  const T = (x) => vpx + (x - vpx) * 0.16;
+
+  // the slate itself: a warm lit edge at the ridge, cooling and falling toward the camera
   const bg = g.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#0d1526'); bg.addColorStop(0.55, '#080d18'); bg.addColorStop(1, '#03050a');
+  bg.addColorStop(0.00, '#2d2a27');
+  bg.addColorStop(0.10, '#242529');
+  bg.addColorStop(0.34, '#1d2029');
+  bg.addColorStop(0.64, '#1a1d25');
+  bg.addColorStop(1.00, '#161a21');
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  const ribs = 11, vpx = w * 0.50;
+
+  // the dawn rakes the surface from behind the ridge, and only there
+  const rake = g.createRadialGradient(vpx, -h * 0.10, 8, vpx, -h * 0.10, h * 0.95);
+  rake.addColorStop(0, 'rgba(255,190,128,.16)');
+  rake.addColorStop(0.45, 'rgba(206,138,88,.06)');
+  rake.addColorStop(1, 'rgba(120,80,50,0)');
+  g.fillStyle = rake; g.fillRect(0, 0, w, h);
+
+  // shallow slate courses, barely there
+  for (let i = 0; i < 9; i++) {
+    const y = h * (0.07 + i * 0.112);
+    const a = Math.max(0.010, 0.040 - i * 0.0035);
+    const cg = g.createLinearGradient(0, y - 3.5, 0, y + 3.5);
+    cg.addColorStop(0, 'rgba(255,238,212,0)');
+    cg.addColorStop(0.45, 'rgba(255,236,208,' + a.toFixed(3) + ')');
+    cg.addColorStop(1, 'rgba(0,0,0,.05)');
+    g.fillStyle = cg; g.fillRect(0, y - 3.5, w, 7);
+  }
+
+  const ribs = 9;
   for (let i = 0; i < ribs; i++) {
     const xb0 = (i / ribs) * w * 1.25 - w * 0.12;
-    const xb1 = ((i + 0.72) / ribs) * w * 1.25 - w * 0.12;
-    const xt0 = vpx + (xb0 - vpx) * 0.16;
-    const xt1 = vpx + (xb1 - vpx) * 0.16;
-    const gr = g.createLinearGradient(xb0, h, xb1, h);
-    gr.addColorStop(0, 'rgba(3,5,11,.98)');
-    gr.addColorStop(0.42, 'rgba(13,19,33,.96)');
-    gr.addColorStop(0.60, 'rgba(6,9,17,.97)');
-    gr.addColorStop(1, 'rgba(1,2,6,.98)');
+    const xb1 = ((i + 0.78) / ribs) * w * 1.25 - w * 0.12;
+    const band = xb1 - xb0;
+    const litLeft = true;
+
+    g.save();
     g.beginPath();
-    g.moveTo(xb0, h); g.lineTo(xb1, h); g.lineTo(xt1, 0); g.lineTo(xt0, 0);
-    g.closePath(); g.fillStyle = gr; g.fill();
-    const ribW = xb1 - xb0;
-    const fl = g.createLinearGradient(0, h, 0, 0);
-    fl.addColorStop(0, 'rgba(176,206,248,.72)');
-    fl.addColorStop(0.35, 'rgba(140,176,226,.34)');
-    fl.addColorStop(0.75, 'rgba(120,158,210,.10)');
-    fl.addColorStop(1, 'rgba(120,158,210,0)');
+    g.moveTo(xb0, h); g.lineTo(xb1, h); g.lineTo(T(xb1), 0); g.lineTo(T(xb0), 0);
+    g.closePath(); g.clip();
+
+    // the groove: a soft dark channel, deep near the camera, shallow at the ridge
+    const gx0 = xb0 + band * 0.18, gx1 = xb0 + band * 0.82;
+    const gv = g.createLinearGradient(0, h, 0, 0);
+    gv.addColorStop(0, 'rgba(4,6,9,.90)');
+    gv.addColorStop(0.45, 'rgba(6,8,11,.74)');
+    gv.addColorStop(0.78, 'rgba(8,10,14,.48)');
+    gv.addColorStop(1, 'rgba(10,11,14,.24)');
+    g.filter = 'blur(2px)';
     g.beginPath();
-    g.moveTo(xb0, h);
-    g.lineTo(xb0 + ribW * 0.13, h);
-    g.lineTo(xt0 + (xt1 - xt0) * 0.05, 0);
-    g.lineTo(xt0, 0);
-    g.closePath(); g.fillStyle = fl; g.fill();
-    const sh = g.createLinearGradient(0, h, 0, 0);
-    sh.addColorStop(0, 'rgba(0,0,0,.85)');
-    sh.addColorStop(0.6, 'rgba(0,0,0,.45)');
-    sh.addColorStop(1, 'rgba(0,0,0,0)');
+    g.moveTo(gx0, h); g.lineTo(gx1, h); g.lineTo(T(gx1), 0); g.lineTo(T(gx0), 0);
+    g.closePath(); g.fillStyle = gv; g.fill();
+
+    // a thin lit edge, only where the dawn rakes it, brightest at the ridge
+    const lw = band * 0.032;
+    const la = litLeft ? xb0 + band * 0.19 : xb1 - band * 0.19 - lw;
+    const lb = la + lw;
+    const lv = g.createLinearGradient(0, h, 0, 0);
+    lv.addColorStop(0, 'rgba(255,214,168,0)');
+    lv.addColorStop(0.35, 'rgba(255,212,166,.05)');
+    lv.addColorStop(0.72, 'rgba(255,210,164,.16)');
+    lv.addColorStop(1, 'rgba(255,206,158,.36)');
+    g.filter = 'blur(0.45px)';
     g.beginPath();
-    g.moveTo(xb1 - ribW * 0.11, h);
-    g.lineTo(xb1, h);
-    g.lineTo(xt1, 0);
-    g.lineTo(xt1 - (xt1 - xt0) * 0.05, 0);
-    g.closePath(); g.fillStyle = sh; g.fill();
+    g.moveTo(la, h); g.lineTo(lb, h); g.lineTo(T(lb), 0); g.lineTo(T(la), 0);
+    g.closePath(); g.fillStyle = lv; g.fill();
+
+    // the shadow side, so the rib is a ridge and not a stripe
+    const sa = litLeft ? xb1 - band * 0.18 : xb0;
+    const sb = sa + band * 0.18;
+    const sv = g.createLinearGradient(0, h, 0, 0);
+    sv.addColorStop(0, 'rgba(2,3,6,.60)');
+    sv.addColorStop(0.5, 'rgba(2,3,6,.26)');
+    sv.addColorStop(1, 'rgba(2,3,6,0)');
+    g.filter = 'blur(1.4px)';
+    g.beginPath();
+    g.moveTo(sa, h); g.lineTo(sb, h); g.lineTo(T(sb), 0); g.lineTo(T(sa), 0);
+    g.closePath(); g.fillStyle = sv; g.fill();
+
+    g.filter = 'none';
+    g.restore();
   }
-  const depth = g.createLinearGradient(0, 0, 0, h);
-  depth.addColorStop(0, 'rgba(10,16,28,.55)');
-  depth.addColorStop(0.4, 'rgba(6,10,18,0)');
-  depth.addColorStop(1, 'rgba(2,4,8,.35)');
+
+  // grain, so the surface is a material and not a fill
+  const img = g.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * 9;
+    d[i] += n; d[i + 1] += n * 0.96; d[i + 2] += n * 0.9;
+  }
+  g.putImageData(img, 0, 0);
+
+  // the near end falls into shadow
+  const depth = g.createLinearGradient(0, h * 0.5, 0, h);
+  depth.addColorStop(0, 'rgba(2,4,8,0)');
+  depth.addColorStop(1, 'rgba(2,4,8,.30)');
   g.fillStyle = depth; g.fillRect(0, 0, w, h);
   return tex(c);
 }
@@ -463,35 +516,53 @@ function horizonTexture() {
   return tex(c);
 }
 
-/* a skylight in the roof: warm dawn behind the glass, bright frame, sky on the pane */
+/* a skylight in the roof: the pane holds the dawn at its bottom edge and the
+   cold sky at its top, sitting in a slate surround so the opening is cut, not framed */
 function skylightTexture() {
   const w = 520, h = 380;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
-  g.fillStyle = '#0a1120'; g.fillRect(0, 0, w, h);
   const tx0 = 96, tx1 = w - 96, ty = 62;
   const bx0 = 34, bx1 = w - 34, by = h - 30;
   g.save();
   g.beginPath();
   g.moveTo(tx0, ty); g.lineTo(tx1, ty); g.lineTo(bx1, by); g.lineTo(bx0, by);
   g.closePath(); g.clip();
+  // the pane: cold sky at the top, the dawn coming through at the bottom edge
   const inner = g.createLinearGradient(0, ty, 0, by);
-  inner.addColorStop(0, '#1a2740');
-  inner.addColorStop(0.40, '#3d2a1a');
-  inner.addColorStop(1, '#f6bb7c');
+  inner.addColorStop(0.00, '#26303a');
+  inner.addColorStop(0.13, '#332f2c');
+  inner.addColorStop(0.34, '#4c3724');
+  inner.addColorStop(0.60, '#7f5129');
+  inner.addColorStop(0.82, '#b87a41');
+  inner.addColorStop(1.00, '#e9b678');
   g.fillStyle = inner; g.fillRect(0, 0, w, h);
-  const glow = g.createRadialGradient(w * 0.5, by - 26, 8, w * 0.5, by - 26, w * 0.62);
-  glow.addColorStop(0, 'rgba(255,240,205,.95)');
-  glow.addColorStop(0.45, 'rgba(255,190,120,.30)');
+  // light through the bottom edge
+  const low = g.createLinearGradient(0, by - 96, 0, by);
+  low.addColorStop(0, 'rgba(255,226,180,0)');
+  low.addColorStop(0.65, 'rgba(255,222,172,.12)');
+  low.addColorStop(1, 'rgba(255,226,184,.26)');
+  g.fillStyle = low; g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(w * 0.5, by - 14, 6, w * 0.5, by - 14, w * 0.34);
+  glow.addColorStop(0, 'rgba(255,238,200,.40)');
+  glow.addColorStop(0.5, 'rgba(255,196,130,.12)');
   glow.addColorStop(1, 'rgba(255,170,90,0)');
   g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  const sky = g.createLinearGradient(w * 0.12, ty, w * 0.88, by * 0.55);
-  sky.addColorStop(0, 'rgba(198,222,255,.28)');
-  sky.addColorStop(0.55, 'rgba(150,190,240,.08)');
+  // a trace of the cold sky across the upper pane
+  const sky = g.createLinearGradient(w * 0.10, ty, w * 0.90, ty + (by - ty) * 0.62);
+  sky.addColorStop(0, 'rgba(198,222,255,.12)');
+  sky.addColorStop(0.55, 'rgba(150,190,240,.05)');
   sky.addColorStop(1, 'rgba(120,160,210,0)');
   g.fillStyle = sky; g.fillRect(0, 0, w, h);
   g.strokeStyle = 'rgba(8,12,20,.85)'; g.lineWidth = 5;
   g.beginPath(); g.moveTo(w / 2, ty); g.lineTo(w / 2, by); g.stroke();
+  g.restore();
+  g.save();
+  g.beginPath();
+  g.moveTo(tx0, ty); g.lineTo(tx1, ty); g.lineTo(bx1, by); g.lineTo(bx0, by);
+  g.closePath();
+  g.filter = 'blur(7px)'; g.lineWidth = 18; g.strokeStyle = 'rgba(4,6,10,.55)'; g.stroke();
+  g.filter = 'none';
   g.restore();
   const litTop = g.createLinearGradient(tx0, ty, tx1, ty);
   litTop.addColorStop(0, 'rgba(255,206,150,.30)');
@@ -505,10 +576,11 @@ function skylightTexture() {
   g.beginPath(); g.moveTo(bx0, by); g.lineTo(bx1, by); g.stroke();
   g.strokeStyle = 'rgba(3,6,12,.7)'; g.lineWidth = 4;
   g.beginPath(); g.moveTo(tx1, ty); g.lineTo(bx1, by); g.stroke();
-  const lap = g.createLinearGradient(0, ty - 22, 0, ty + 16);
-  lap.addColorStop(0, 'rgba(10,17,32,.95)');
-  lap.addColorStop(1, 'rgba(10,17,32,0)');
-  g.fillStyle = lap; g.fillRect(0, ty - 22, w, 38);
+  const lap = g.createLinearGradient(0, ty - 30, 0, ty + 14);
+  lap.addColorStop(0, 'rgba(4,6,10,.62)');
+  lap.addColorStop(0.6, 'rgba(4,6,10,.26)');
+  lap.addColorStop(1, 'rgba(4,6,10,0)');
+  g.fillStyle = lap; g.fillRect(0, ty - 30, w, 44);
   return tex(c);
 }
 
@@ -578,6 +650,8 @@ function initFilm(canvas, opts = {}) {
   const cutout = (map) => new THREE.MeshBasicMaterial({ map: map, fog: true, transparent: true, depthWrite: false });
 
   const roofTex = roofTexture();
+  const roofMatNear = new THREE.MeshBasicMaterial({ map: roofTex, fog: false, transparent: false, depthWrite: true });
+  const roofMatFar = new THREE.MeshBasicMaterial({ map: roofTex, fog: false, transparent: false, depthWrite: true, color: 0xcbd2dd });
   const horizonTex = horizonTexture();
   const skyTex = skylightTexture();
   const sunTex = sunTexture();
@@ -601,12 +675,15 @@ function initFilm(canvas, opts = {}) {
   const hz = addPlane(hzTex, 44, 2.8, 0, 1.35, -40, 0, 0, 0,
     new THREE.MeshBasicMaterial({ map: hzTex, transparent: true, depthWrite: false, fog: false, opacity: 0.9 }));
   // roof slopes receding left and right, small enough not to own the frame
-  const roofL = addPlane(roofTex, 15, 8.4, -8.6, -2.2, -17, -0.34, 0.50, 0.02, opaque(roofTex));
-  const roofR = addPlane(roofTex, 16, 9, 9.0, -2.6, -19.5, -0.32, -0.52, -0.02, opaque(roofTex));
+  const roofL = addPlane(roofTex, 17.6, 8.4, -7.4, -2.2, -17, -0.34, 0.50, 0.02, roofMatNear);
+  const roofR = addPlane(roofTex, 17.6, 9, 8.2, -2.6, -19.5, -0.32, -0.52, -0.02, roofMatFar);
+  // a farther roof seen through the valley: the dawn shows only at the ridge, not all the way down
+  const roofF = addPlane(roofTex, 13, 22, 0.4, -10.9, -28, -0.30, 0.04, 0,
+    new THREE.MeshBasicMaterial({ map: roofTex, fog: false, transparent: false, depthWrite: true, color: 0xb6bcc6 }));
   // skylights in the near roof
-  const sky1 = addPlane(skyTex, 2.9, 2.1, -2.2, -0.55, -7.4, -0.34, 0.50, 0.03, opaque(skyTex));
-  const sky2 = addPlane(skyTex, 2.5, 1.9, 1.9, -0.75, -9.6, -0.32, -0.52, -0.02, opaque(skyTex));
-  const sky3 = addPlane(skyTex, 2.1, 1.6, -0.6, -1.0, -12.0, -0.33, 0.16, 0.02, opaque(skyTex));
+  const sky1 = addPlane(skyTex, 2.9, 2.1, -2.2, -0.55, -7.4, -0.34, 0.50, 0.03, cutout(skyTex));
+  const sky2 = addPlane(skyTex, 2.5, 1.9, 1.9, -0.75, -9.6, -0.32, -0.52, -0.02, cutout(skyTex));
+  const sky3 = addPlane(skyTex, 2.1, 1.6, -0.6, -1.0, -12.0, -0.33, 0.16, 0.02, cutout(skyTex));
   // the sun, low, behind the roofline
   const sun = addPlane(sunTex, 6, 6, 1.2, 2.2, -40, 0, 0, 0,
     new THREE.MeshBasicMaterial({ map: sunTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));

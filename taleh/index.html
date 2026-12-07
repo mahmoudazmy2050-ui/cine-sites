@@ -1294,7 +1294,7 @@ function beats(p) {
 }
 
 fontsReady.then(() => {
-  film = window.__initFilm(canvas, { onBeat: beats });
+  film = window.__initFilm(canvas, { onBeat: (p, sp) => beats(sp) });
   updateFilmUI(0);
   ScrollTrigger.refresh();
 });

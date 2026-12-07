@@ -212,7 +212,7 @@ h1,h2,h3{font-weight:400}
 /* ---------- the arrival panel: solid ground, crisp type ---------- */
 .film__arrive{
   position:fixed;inset:0;z-index:60;background:#0a0e16;isolation:isolate;visibility:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(30px,3.6vw,48px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(30px,3.6vw,48px);padding-bottom:4vh;
   opacity:0;pointer-events:none;
 }
 .film__arrive-word{
@@ -402,20 +402,35 @@ function roofTexture() {
     const xt0 = vpx + (xb0 - vpx) * 0.16;
     const xt1 = vpx + (xb1 - vpx) * 0.16;
     const gr = g.createLinearGradient(xb0, h, xb1, h);
-    gr.addColorStop(0, 'rgba(2,4,9,.92)');
-    gr.addColorStop(0.30, 'rgba(9,14,26,.86)');
-    gr.addColorStop(0.44, 'rgba(44,62,96,.42)');
-    gr.addColorStop(0.62, 'rgba(6,9,17,.90)');
-    gr.addColorStop(1, 'rgba(1,2,6,.96)');
+    gr.addColorStop(0, 'rgba(3,5,11,.98)');
+    gr.addColorStop(0.42, 'rgba(13,19,33,.96)');
+    gr.addColorStop(0.60, 'rgba(6,9,17,.97)');
+    gr.addColorStop(1, 'rgba(1,2,6,.98)');
     g.beginPath();
     g.moveTo(xb0, h); g.lineTo(xb1, h); g.lineTo(xt1, 0); g.lineTo(xt0, 0);
     g.closePath(); g.fillStyle = gr; g.fill();
-    const rim = g.createLinearGradient(0, h, 0, h * 0.18);
-    rim.addColorStop(0, 'rgba(158,196,244,.55)');
-    rim.addColorStop(0.45, 'rgba(120,160,215,.20)');
-    rim.addColorStop(1, 'rgba(120,160,215,0)');
-    g.strokeStyle = rim; g.lineWidth = 2.2;
-    g.beginPath(); g.moveTo(xb0 + (xb1 - xb0) * 0.30, h); g.lineTo(xt0 + (xt1 - xt0) * 0.30, 0); g.stroke();
+    const ribW = xb1 - xb0;
+    const fl = g.createLinearGradient(0, h, 0, 0);
+    fl.addColorStop(0, 'rgba(176,206,248,.72)');
+    fl.addColorStop(0.35, 'rgba(140,176,226,.34)');
+    fl.addColorStop(0.75, 'rgba(120,158,210,.10)');
+    fl.addColorStop(1, 'rgba(120,158,210,0)');
+    g.beginPath();
+    g.moveTo(xb0, h);
+    g.lineTo(xb0 + ribW * 0.13, h);
+    g.lineTo(xt0 + (xt1 - xt0) * 0.05, 0);
+    g.lineTo(xt0, 0);
+    g.closePath(); g.fillStyle = fl; g.fill();
+    const sh = g.createLinearGradient(0, h, 0, 0);
+    sh.addColorStop(0, 'rgba(0,0,0,.85)');
+    sh.addColorStop(0.6, 'rgba(0,0,0,.45)');
+    sh.addColorStop(1, 'rgba(0,0,0,0)');
+    g.beginPath();
+    g.moveTo(xb1 - ribW * 0.11, h);
+    g.lineTo(xb1, h);
+    g.lineTo(xt1, 0);
+    g.lineTo(xt1 - (xt1 - xt0) * 0.05, 0);
+    g.closePath(); g.fillStyle = sh; g.fill();
   }
   const depth = g.createLinearGradient(0, 0, 0, h);
   depth.addColorStop(0, 'rgba(10,16,28,.55)');
@@ -453,27 +468,47 @@ function skylightTexture() {
   const w = 520, h = 380;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
-  g.fillStyle = '#060a12'; g.fillRect(0, 0, w, h);
-  const inner = g.createLinearGradient(0, h * 0.15, 0, h * 0.95);
-  inner.addColorStop(0, '#1b2b46');
-  inner.addColorStop(0.45, '#3a2a1c');
-  inner.addColorStop(1, '#f0b070');
-  g.fillStyle = inner;
-  g.fillRect(34, 30, w - 68, h - 60);
-  const glow = g.createRadialGradient(w * 0.5, h * 0.86, 10, w * 0.5, h * 0.86, w * 0.5);
-  glow.addColorStop(0, 'rgba(255,236,196,.95)');
-  glow.addColorStop(0.5, 'rgba(255,190,120,.35)');
+  g.fillStyle = '#0a1120'; g.fillRect(0, 0, w, h);
+  const tx0 = 96, tx1 = w - 96, ty = 62;
+  const bx0 = 34, bx1 = w - 34, by = h - 30;
+  g.save();
+  g.beginPath();
+  g.moveTo(tx0, ty); g.lineTo(tx1, ty); g.lineTo(bx1, by); g.lineTo(bx0, by);
+  g.closePath(); g.clip();
+  const inner = g.createLinearGradient(0, ty, 0, by);
+  inner.addColorStop(0, '#1a2740');
+  inner.addColorStop(0.40, '#3d2a1a');
+  inner.addColorStop(1, '#f6bb7c');
+  g.fillStyle = inner; g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(w * 0.5, by - 26, 8, w * 0.5, by - 26, w * 0.62);
+  glow.addColorStop(0, 'rgba(255,240,205,.95)');
+  glow.addColorStop(0.45, 'rgba(255,190,120,.30)');
   glow.addColorStop(1, 'rgba(255,170,90,0)');
-  g.fillStyle = glow; g.fillRect(34, 30, w - 68, h - 60);
-  const sky = g.createLinearGradient(w * 0.1, 40, w * 0.9, h * 0.7);
-  sky.addColorStop(0, 'rgba(200,225,255,.30)');
-  sky.addColorStop(0.5, 'rgba(150,190,240,.10)');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  const sky = g.createLinearGradient(w * 0.12, ty, w * 0.88, by * 0.55);
+  sky.addColorStop(0, 'rgba(198,222,255,.28)');
+  sky.addColorStop(0.55, 'rgba(150,190,240,.08)');
   sky.addColorStop(1, 'rgba(120,160,210,0)');
-  g.fillStyle = sky; g.fillRect(34, 30, w - 68, h - 60);
-  g.strokeStyle = '#cfd8e6'; g.lineWidth = 9; g.strokeRect(34, 30, w - 68, h - 60);
-  g.strokeStyle = 'rgba(255,235,200,.55)'; g.lineWidth = 3; g.strokeRect(38, 34, w - 76, h - 68);
-  g.strokeStyle = 'rgba(10,14,22,.75)'; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(w / 2, 34); g.lineTo(w / 2, h - 34); g.stroke();
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(8,12,20,.85)'; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(w / 2, ty); g.lineTo(w / 2, by); g.stroke();
+  g.restore();
+  const litTop = g.createLinearGradient(tx0, ty, tx1, ty);
+  litTop.addColorStop(0, 'rgba(255,206,150,.30)');
+  litTop.addColorStop(0.5, 'rgba(255,226,180,.85)');
+  litTop.addColorStop(1, 'rgba(255,206,150,.30)');
+  g.strokeStyle = litTop; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(tx0, ty); g.lineTo(tx1, ty); g.stroke();
+  g.strokeStyle = 'rgba(255,190,130,.45)'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(tx0, ty); g.lineTo(bx0, by); g.stroke();
+  g.strokeStyle = 'rgba(2,4,9,.85)'; g.lineWidth = 7;
+  g.beginPath(); g.moveTo(bx0, by); g.lineTo(bx1, by); g.stroke();
+  g.strokeStyle = 'rgba(3,6,12,.7)'; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(tx1, ty); g.lineTo(bx1, by); g.stroke();
+  const lap = g.createLinearGradient(0, ty - 22, 0, ty + 16);
+  lap.addColorStop(0, 'rgba(10,17,32,.95)');
+  lap.addColorStop(1, 'rgba(10,17,32,0)');
+  g.fillStyle = lap; g.fillRect(0, ty - 22, w, 38);
   return tex(c);
 }
 
@@ -569,9 +604,9 @@ function initFilm(canvas, opts = {}) {
   const roofL = addPlane(roofTex, 15, 8.4, -8.6, -2.2, -17, -0.34, 0.50, 0.02, opaque(roofTex));
   const roofR = addPlane(roofTex, 16, 9, 9.0, -2.6, -19.5, -0.32, -0.52, -0.02, opaque(roofTex));
   // skylights in the near roof
-  const sky1 = addPlane(skyTex, 2.5, 1.8, -2.2, -0.55, -7.4, -0.18, 0.16, 0.03, opaque(skyTex));
-  const sky2 = addPlane(skyTex, 2.2, 1.6, 1.9, -0.75, -9.6, -0.14, -0.20, -0.02, opaque(skyTex));
-  const sky3 = addPlane(skyTex, 1.9, 1.4, -0.6, -1.0, -12.0, -0.10, 0.10, 0.02, opaque(skyTex));
+  const sky1 = addPlane(skyTex, 2.9, 2.1, -2.2, -0.55, -7.4, -0.34, 0.50, 0.03, opaque(skyTex));
+  const sky2 = addPlane(skyTex, 2.5, 1.9, 1.9, -0.75, -9.6, -0.32, -0.52, -0.02, opaque(skyTex));
+  const sky3 = addPlane(skyTex, 2.1, 1.6, -0.6, -1.0, -12.0, -0.33, 0.16, 0.02, opaque(skyTex));
   // the sun, low, behind the roofline
   const sun = addPlane(sunTex, 6, 6, 1.2, 2.2, -40, 0, 0, 0,
     new THREE.MeshBasicMaterial({ map: sunTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));

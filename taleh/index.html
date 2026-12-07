@@ -226,7 +226,7 @@ h1,h2,h3{font-weight:400}
 .film__intro{position:relative;z-index:3}
 
 /* the subtitle sits on the dawn: a shadow keeps it readable on the brightest frame */
-.hero__line { text-shadow: 0 1px 10px rgba(4, 6, 10, .92), 0 0 34px rgba(4, 6, 10, .8); }
+.hero__line { text-shadow: 0 0 2px rgba(4, 6, 10, .92), 0 0 9px rgba(4, 6, 10, .62); }
 
 </style>
 </head>
@@ -478,23 +478,6 @@ function roofTexture() {
 
     g.filter = 'none';
     g.restore();
-  }
-
-  // grain at a coarse scale: mottled slate, low frequency so the texture stays cheap to sample
-  for (let by = 0; by < h; by += 4) {
-    for (let bx = 0; bx < w; bx += 4) {
-      const n = (Math.random() - 0.5) * 10;
-      g.fillStyle = n > 0 ? 'rgba(226,220,208,' + (n / 90).toFixed(3) + ')' : 'rgba(2,4,8,' + (-n / 70).toFixed(3) + ')';
-      g.fillRect(bx, by, 4, 4);
-    }
-  }
-  for (let i = 0; i < 26; i++) {
-    const bx = Math.random() * w, by = Math.random() * h, br = 40 + Math.random() * 90;
-    const bg2 = g.createRadialGradient(bx, by, 0, bx, by, br);
-    const dark = Math.random() > 0.5;
-    bg2.addColorStop(0, dark ? 'rgba(3,5,9,.10)' : 'rgba(226,214,196,.045)');
-    bg2.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = bg2; g.fillRect(bx - br, by - br, br * 2, br * 2);
   }
 
   // the crease: each plane's inner edge falls into shadow, so the valley is a soft fold

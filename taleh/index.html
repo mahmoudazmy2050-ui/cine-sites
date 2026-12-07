@@ -777,7 +777,7 @@ function initFilm(canvas, opts = {}) {
     const raw = now - last; last = now;
     const dt = Math.min(0.05, raw / 1000) || 0.016;
     acc += dt;
-    if (raw < 250) { fS += raw; fN++; if (fN >= 45) { const av = fS / fN; fN = 0; fS = 0; if (av > 17.4 && qi < QL.length - 1) { qi++; resize(); } } }
+    if (raw < 250) { fS += raw; fN++; if (fN >= 45) { const av = fS / fN; fN = 0; fS = 0; const lim = qi === QL.length - 2 ? 22.2 : 17.4; if (av > lim && qi < QL.length - 1) { qi++; resize(); } } }
 
     // back at the top means rewind: the film returns to its first frame and the drift starts again
     if (scrollP >= 0.02) wasAway = true;

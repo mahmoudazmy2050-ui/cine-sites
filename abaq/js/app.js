@@ -646,6 +646,7 @@ function updateFilmUI(p) {
   if (film) film.setProgress(p);
   filmBar.style.width = `${p * 100}%`;
   navCount.textContent = ar(String(Math.min(99, Math.round(p * 100))).padStart(2, '0'));
+  navCount.style.opacity = p > 0.012 && p < 0.988 ? '1' : '0';
   const s = p * 8;
   const stage = Math.min(7, Math.floor(s));
   const lo = clamp01(s - stage);

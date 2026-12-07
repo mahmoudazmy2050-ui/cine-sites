@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طالع — الشمس تشرق على سطحك</title>
+<meta name="description" content="طالع: ألواح شمسية للأسطح. نظام ٦ كيلوواط، أربعة عشر لوحا، ونحو ٩٢٠٠ كيلوواط ساعة في السنة.">
+<meta name="theme-color" content="#05070f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Kufi+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">
+    <span class="brand__word">طالع</span>
+    <span class="brand__sub">طاقة شمسية للأسطح</span>
+  </a>
+  <div class="nav__right">
+    <span class="nav__count" id="navCount">٠٠</span>
+    <button class="nav__menu" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">
+      <span class="nav__bars" aria-hidden="true"><i></i><i></i></span>
+      <span>القائمة</span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menuPanel" hidden>
+  <div class="menu__inner">
+    <a href="#film"><span>٠١</span>الشمس</a>
+    <a href="#roof"><span>٠٢</span>السطح</a>
+    <a href="#panels"><span>٠٣</span>الألواح</a>
+    <a href="#numbers"><span>٠٤</span>الأرقام</a>
+    <a href="#voices"><span>٠٥</span>بكلماتهم</a>
+    <a href="#ask"><span>٠٦</span>اطلب التقدير</a>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- ============ 01 — THE FILM ============ -->
+  <section class="film" id="film">
+    <div class="film__stage">
+      <canvas id="stage"></canvas>
+      <div class="film__grain" aria-hidden="true"></div>
+      <div class="film__vignette" aria-hidden="true"></div>
+
+      <div class="film__top">
+        <div class="film__spec" id="filmSpec">
+          <span>القدرة <bdi>٦</bdi> كيلوواط</span><span>الألواح <bdi>١٤</bdi></span><span>الإنتاج <bdi>٩٢٠٠</bdi> كيلوواط ساعة</span>
+        </div>
+        <div class="film__intro">
+          <h1 class="hero">
+            <span class="hero__word">طالع</span>
+            <span class="hero__line">الشمس تشرق على سطحك،<br>والبيت ينتج طاقته.</span>
+          </h1>
+          <a class="btn btn--solid" href="#ask">اطلب التقدير <i>←</i></a>
+        </div>
+      </div>
+
+      <div class="film__bottom">
+        <div class="film__meter">
+          <span class="film__label" id="stageLabel">الشمس</span>
+          <span class="film__bar"><i id="filmBar"></i></span>
+          <span class="film__num" id="stageNum">٠١ / ٠٤</span>
+        </div>
+        <p class="film__scroll" id="filmScroll">انزل مع الشمس <i>↓</i></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 — THE ROOF ============ -->
+  <section class="slow" id="roof">
+    <p class="slow__eyebrow">٠٢ — السطح</p>
+    <p class="slow__line" id="slowLine">
+      <span class="w">السطح</span> <span class="w">لا</span> <span class="w">يتغير</span>
+      <span class="w">كثيرا.</span> <span class="w">نحن</span> <span class="w">نضيف</span>
+      <span class="w">عليه</span> <span class="w">ما</span> <span class="w">يجعله</span>
+      <span class="w">يعمل</span> <span class="w">طوال</span> <span class="w">النهار،</span>
+      <span class="w">بلا</span> <span class="w">ضجيج</span> <span class="w">وبلا</span>
+      <span class="w">حركة.</span>
+    </p>
+  </section>
+
+  <!-- ============ 03 — THE PANELS ============ -->
+  <section class="steps" id="panels">
+    <p class="steps__eyebrow">٠٣ — الألواح</p>
+    <div class="steps__grid">
+      <article class="step"><span class="step__n">٠١</span><h3>قياس السطح</h3><p>نقرأ الميل والظل والاتجاه قبل أي لوح. التقدير يبدأ من صورة ومساحة.</p></article>
+      <article class="step"><span class="step__n">٠٢</span><h3>التثبيت</h3><p>قواعد معدنية مثبتة في العارضة، لا في البلاط. لا ثقب يدخل الماء.</p></article>
+      <article class="step"><span class="step__n">٠٣</span><h3>الأسلاك</h3><p>مسارات مخفية على الجدار، ومحول واحد قرب لوحة الكهرباء.</p></article>
+      <article class="step"><span class="step__n">٠٤</span><h3>التشغيل</h3><p>يوم واحد للتوصيل، ثم تقرأ الإنتاج من هاتفك.</p></article>
+    </div>
+  </section>
+
+  <!-- ============ 04 — THE NUMBERS ============ -->
+  <section class="numbers" id="numbers">
+    <p class="numbers__eyebrow">٠٤ — الأرقام</p>
+    <div class="numbers__grid">
+      <div class="num"><span class="num__v">٦</span><span class="num__u">كيلوواط</span><span class="num__l">قدرة النظام</span></div>
+      <div class="num"><span class="num__v">١٤</span><span class="num__u">لوحا</span><span class="num__l">على السطح</span></div>
+      <div class="num"><span class="num__v">٩٢٠٠</span><span class="num__u">كيلوواط ساعة</span><span class="num__l">إنتاج السنة</span></div>
+      <div class="num"><span class="num__v">٢٥</span><span class="num__u">سنة</span><span class="num__l">ضمان الألواح</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 05 — VOICES ============ -->
+  <section class="voices" id="voices">
+    <p class="voices__eyebrow">٠٥ — بكلماتهم</p>
+    <blockquote class="voice">
+      <p>«الفاتورة نزلت إلى الربع في أول شهر كامل. لا شيء تغير في البيت غير السطح.»</p>
+      <cite>عميل · الإسكندرية · نظام ٦ كيلوواط</cite>
+    </blockquote>
+  </section>
+
+  <!-- ============ 06 — ASK ============ -->
+  <section class="ask" id="ask">
+    <div class="ask__inner">
+      <h2>اطلب التقدير</h2>
+      <p>أرسل صورة للسطح ومساحته التقريبية. نرد بقراءة أولية في يوم عمل واحد.</p>
+      <a class="btn btn--solid" href="#ask">ابدأ من صورة <i>←</i></a>
+    </div>
+  </section>
+
+  <footer class="foot" id="foot">
+    <div class="foot__cols">
+      <div><h3>طالع</h3><p>طاقة شمسية للأسطح السكنية. تصميم وتركيب وتشغيل.</p></div>
+      <div><h3>الخدمة</h3><a href="#panels">التركيب</a><a href="#numbers">الأرقام</a><a href="#ask">التقدير</a></div>
+      <div><h3>المتابعة</h3><a href="#foot">إنستغرام</a><a href="#foot">نشرة الإنتاج</a></div>
+    </div>
+    <div class="foot__word" aria-hidden="true">طالع</div>
+    <div class="foot__legal"><span>طالع للطاقة الشمسية · سجل تجاري ٩٢٠٤</span><span>© ٢٠٢٦</span></div>
+  </footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

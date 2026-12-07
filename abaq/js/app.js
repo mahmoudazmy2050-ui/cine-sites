@@ -213,13 +213,13 @@ function labelTexture(kind) {
   } else {
     x.font = '700 200px Amiri, serif';
     x.fillText('عبق', 512, 250);
-    x.font = '400 44px Tajawal, sans-serif';
-    x.fillStyle = '#7a6357';
+    x.font = '500 46px Tajawal, sans-serif';
+    x.fillStyle = '#43322a';
     x.fillText('زعفران كشمير', 512, 336);
     x.fillStyle = '#a01c2b';
     x.fillRect(452, 372, 120, 3);
-    x.font = '400 30px Tajawal, sans-serif';
-    x.fillStyle = '#a79385';
+    x.font = '500 32px Tajawal, sans-serif';
+    x.fillStyle = '#5f4c40';
     x.fillText('١٥ مل', 512, 430);
   }
   const t = new THREE.CanvasTexture(c);

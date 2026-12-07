@@ -485,6 +485,18 @@ function roofTexture() {
   }
   g.putImageData(img, 0, 0);
 
+  // the crease: each plane's inner edge falls into shadow, so the valley is a soft fold
+  const edge = g.createLinearGradient(0, 0, w, 0);
+  edge.addColorStop(0.00, 'rgba(2,4,8,.86)');
+  edge.addColorStop(0.05, 'rgba(2,4,8,.50)');
+  edge.addColorStop(0.13, 'rgba(2,4,8,.12)');
+  edge.addColorStop(0.30, 'rgba(2,4,8,0)');
+  edge.addColorStop(0.70, 'rgba(2,4,8,0)');
+  edge.addColorStop(0.87, 'rgba(2,4,8,.12)');
+  edge.addColorStop(0.95, 'rgba(2,4,8,.50)');
+  edge.addColorStop(1.00, 'rgba(2,4,8,.86)');
+  g.fillStyle = edge; g.fillRect(0, 0, w, h);
+
   // the near end falls into shadow
   const depth = g.createLinearGradient(0, h * 0.5, 0, h);
   depth.addColorStop(0, 'rgba(2,4,8,0)');
@@ -554,33 +566,29 @@ function skylightTexture() {
   sky.addColorStop(0.55, 'rgba(150,190,240,.05)');
   sky.addColorStop(1, 'rgba(120,160,210,0)');
   g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  // shadow inside the opening: the roof laps over the glass
+  g.filter = 'blur(9px)';
+  g.lineWidth = 26; g.strokeStyle = 'rgba(3,5,9,.75)';
+  g.beginPath();
+  g.moveTo(tx0, ty); g.lineTo(tx1, ty); g.lineTo(bx1, by); g.lineTo(bx0, by);
+  g.closePath(); g.stroke();
+  g.filter = 'none';
   g.strokeStyle = 'rgba(8,12,20,.85)'; g.lineWidth = 5;
   g.beginPath(); g.moveTo(w / 2, ty); g.lineTo(w / 2, by); g.stroke();
   g.restore();
-  g.save();
-  g.beginPath();
-  g.moveTo(tx0, ty); g.lineTo(tx1, ty); g.lineTo(bx1, by); g.lineTo(bx0, by);
-  g.closePath();
-  g.filter = 'blur(7px)'; g.lineWidth = 18; g.strokeStyle = 'rgba(4,6,10,.55)'; g.stroke();
-  g.filter = 'none';
-  g.restore();
   const litTop = g.createLinearGradient(tx0, ty, tx1, ty);
-  litTop.addColorStop(0, 'rgba(255,206,150,.30)');
-  litTop.addColorStop(0.5, 'rgba(255,226,180,.85)');
-  litTop.addColorStop(1, 'rgba(255,206,150,.30)');
+  litTop.addColorStop(0, 'rgba(255,206,150,.55)');
+  litTop.addColorStop(0.5, 'rgba(255,230,186,1)');
+  litTop.addColorStop(1, 'rgba(255,206,150,.55)');
   g.strokeStyle = litTop; g.lineWidth = 4;
   g.beginPath(); g.moveTo(tx0, ty); g.lineTo(tx1, ty); g.stroke();
-  g.strokeStyle = 'rgba(255,190,130,.45)'; g.lineWidth = 3;
+  g.strokeStyle = 'rgba(255,196,138,.95)'; g.lineWidth = 3;
   g.beginPath(); g.moveTo(tx0, ty); g.lineTo(bx0, by); g.stroke();
-  g.strokeStyle = 'rgba(2,4,9,.85)'; g.lineWidth = 7;
+  g.strokeStyle = 'rgba(2,4,9,1)'; g.lineWidth = 7;
   g.beginPath(); g.moveTo(bx0, by); g.lineTo(bx1, by); g.stroke();
-  g.strokeStyle = 'rgba(3,6,12,.7)'; g.lineWidth = 4;
+  g.strokeStyle = 'rgba(3,6,12,.95)'; g.lineWidth = 4;
   g.beginPath(); g.moveTo(tx1, ty); g.lineTo(bx1, by); g.stroke();
-  const lap = g.createLinearGradient(0, ty - 30, 0, ty + 14);
-  lap.addColorStop(0, 'rgba(4,6,10,.62)');
-  lap.addColorStop(0.6, 'rgba(4,6,10,.26)');
-  lap.addColorStop(1, 'rgba(4,6,10,0)');
-  g.fillStyle = lap; g.fillRect(0, ty - 30, w, 44);
+
   return tex(c);
 }
 
@@ -647,7 +655,7 @@ function initFilm(canvas, opts = {}) {
   const cam = new THREE.PerspectiveCamera(coarse ? 64 : 48, innerWidth / innerHeight, 0.1, 120);
 
   const opaque = (map) => new THREE.MeshBasicMaterial({ map: map, fog: true, transparent: false, depthWrite: true });
-  const cutout = (map) => new THREE.MeshBasicMaterial({ map: map, fog: true, transparent: true, depthWrite: false });
+  const cutout = (map) => new THREE.MeshBasicMaterial({ map: map, fog: true, transparent: false, alphaTest: 0.5, depthWrite: true });
 
   const roofTex = roofTexture();
   const roofMatNear = new THREE.MeshBasicMaterial({ map: roofTex, fog: false, transparent: false, depthWrite: true });
@@ -678,8 +686,15 @@ function initFilm(canvas, opts = {}) {
   const roofL = addPlane(roofTex, 17.6, 8.4, -7.4, -2.2, -17, -0.34, 0.50, 0.02, roofMatNear);
   const roofR = addPlane(roofTex, 17.6, 9, 8.2, -2.6, -19.5, -0.32, -0.52, -0.02, roofMatFar);
   // a farther roof seen through the valley: the dawn shows only at the ridge, not all the way down
-  const roofF = addPlane(roofTex, 13, 22, 0.4, -10.9, -28, -0.30, 0.04, 0,
-    new THREE.MeshBasicMaterial({ map: roofTex, fog: false, transparent: false, depthWrite: true, color: 0xb6bcc6 }));
+  const farC = document.createElement('canvas'); farC.width = 4; farC.height = 96;
+  const fg2 = farC.getContext('2d');
+  const fgr = fg2.createLinearGradient(0, 0, 0, 96);
+  fgr.addColorStop(0.00, '#3b332a');
+  fgr.addColorStop(0.30, '#262a33');
+  fgr.addColorStop(1.00, '#151920');
+  fg2.fillStyle = fgr; fg2.fillRect(0, 0, 4, 96);
+  const roofF = addPlane(tex(farC), 13, 22, 0.4, -10.9, -28, -0.30, 0.04, 0,
+    new THREE.MeshBasicMaterial({ map: tex(farC), fog: false, transparent: false, depthWrite: true, color: 0xb6bcc6 }));
   // skylights in the near roof
   const sky1 = addPlane(skyTex, 2.9, 2.1, -2.2, -0.55, -7.4, -0.34, 0.50, 0.03, cutout(skyTex));
   const sky2 = addPlane(skyTex, 2.5, 1.9, 1.9, -0.75, -9.6, -0.32, -0.52, -0.02, cutout(skyTex));

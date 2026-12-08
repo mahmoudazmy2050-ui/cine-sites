@@ -128,6 +128,25 @@ body.ink .rail i{background:var(--co)}
  .p1 .court{max-height:30vh}
 }
 @media(prefers-reduced-motion:reduce){.rv,.cut{transition:none}.ball,.ball .sp{transition:none}.p2 .ring{animation:none!important;opacity:.4;transform:scale(1)}}
+
+/* mobile menu */
+.mbtn{display:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.mbtn i{display:block;width:20px;height:2px;border-radius:2px;background:currentColor;box-shadow:0 -7px 0 currentColor,0 7px 0 currentColor}
+.msheet{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 6vw calc(26px + env(safe-area-inset-bottom));background:var(--co-x);color:var(--sn);visibility:hidden;opacity:0;transition:opacity .28s ease,visibility .28s ease}
+html.menu-open .msheet{visibility:visible;opacity:1}
+html.menu-open{overflow:hidden}
+.msheet .mtop{display:flex;align-items:center;justify-content:space-between}
+.msheet .mlogo{font-family:var(--fd);font-size:30px;line-height:1.7;color:var(--sn)}
+.mclose{position:relative;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.mclose:before,.mclose:after{content:'';position:absolute;inset-inline-start:11px;top:21px;width:22px;height:2px;border-radius:2px;background:currentColor}
+.mclose:before{transform:rotate(45deg)}
+.mclose:after{transform:rotate(-45deg)}
+.msheet .mlist{display:flex;flex-direction:column;justify-content:center;flex:1;margin:4vh 0}
+.msheet .mlist a{display:block;padding:2.4vh 0;border-bottom:1px solid rgba(246,244,238,.18);font-size:clamp(24px,8vw,34px);font-weight:700;line-height:1.25;color:var(--sn);transition:color .2s}
+.msheet .mlist a:last-child{border-bottom:0}
+.msheet .mlist a:hover,.msheet .mlist a:active{color:var(--li)}
+.msheet .mpill{align-self:flex-start;background:var(--li);color:var(--co-x);font-weight:800;padding:14px 26px;border-radius:99px;font-size:15.5px}
+@media(max-width:820px){.mbtn{display:flex}.nav{justify-content:flex-start;gap:8px}.nav>.pill{margin-inline-start:auto}}
 </style>
 </head>
 <body>
@@ -136,7 +155,15 @@ body.ink .rail i{background:var(--co)}
   <a class="logo" href="#top">NOISE</a>
   <nav aria-label="أقسام الموقع"><a href="#p1">الملاعب</a><a href="#p2">الصوت</a><a href="#p3">الأسعار</a><a href="#p4">المواعيد</a></nav>
   <a class="pill" href="https://wa.me/201274316731" rel="noopener">احجز ملعب</a>
+
+  <button class="mbtn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="msheet"><i></i></button>
 </header>
+<div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-label="القائمة">
+  <div class="mtop"><span class="mlogo">NOISE</span><button class="mclose" type="button" aria-label="اقفل القائمة"></button></div>
+  <div class="mlist"><a href="#p1">الملاعب</a><a href="#p2">الصوت</a><a href="#p3">الأسعار</a><a href="#p4">المواعيد</a></div>
+  <a class="mpill" href="https://wa.me/201274316731" rel="noopener">احجز ملعب</a>
+</div>
+
 
 <main id="main">
 <div class="track" data-track>
@@ -287,6 +314,18 @@ body.ink .rail i{background:var(--co)}
   set(0);update();
   var q=/[?&]pane=(\d)/.exec(location.search);if(q){document.documentElement.style.setProperty('--tt','0s');var st=document.createElement('style');st.textContent='.rv,.cut,.court *{transition:none!important}';document.head.appendChild(st);force=+q[1];set(force);}
   if(location.hash)setTimeout(function(){jump(location.hash)},60);
+})();
+</script>
+
+<script>
+(function(){
+  var b=document.querySelector('.mbtn'),s=document.getElementById('msheet');
+  if(!b||!s)return;
+  function set(o){document.documentElement.classList.toggle('menu-open',o);b.setAttribute('aria-expanded',o?'true':'false');}
+  b.addEventListener('click',function(){set(!document.documentElement.classList.contains('menu-open'))});
+  s.addEventListener('click',function(e){if(e.target.closest('a')||e.target.closest('.mclose'))set(false)});
+  addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+  addEventListener('resize',function(){if(innerWidth>820)set(false)});
 })();
 </script>
 </body>

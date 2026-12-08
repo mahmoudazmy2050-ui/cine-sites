@@ -11,109 +11,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch mobile menu
+      - name: Fix hero spacing
         run: |
           python3 - <<'PY'
           import sys
-
-          CSS = """
-          /* mobile menu */
-          .mbtn{display:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
-          .mbtn i{display:block;width:20px;height:2px;border-radius:2px;background:currentColor;box-shadow:0 -7px 0 currentColor,0 7px 0 currentColor}
-          .msheet{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 6vw calc(26px + env(safe-area-inset-bottom));background:__BG__;color:__FG__;visibility:hidden;opacity:0;transition:opacity .28s ease,visibility .28s ease}
-          html.menu-open .msheet{visibility:visible;opacity:1}
-          html.menu-open{overflow:hidden}
-          .msheet .mtop{display:flex;align-items:center;justify-content:space-between}
-          .msheet .mlogo{font-family:var(--fd);font-size:30px;line-height:1.7;color:__FG__}
-          .mclose{position:relative;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
-          .mclose:before,.mclose:after{content:'';position:absolute;inset-inline-start:11px;top:21px;width:22px;height:2px;border-radius:2px;background:currentColor}
-          .mclose:before{transform:rotate(45deg)}
-          .mclose:after{transform:rotate(-45deg)}
-          .msheet .mlist{display:flex;flex-direction:column;justify-content:center;flex:1;margin:4vh 0}
-          .msheet .mlist a{display:block;padding:2.4vh 0;border-bottom:1px solid __LINE__;font-size:clamp(24px,8vw,34px);font-weight:700;line-height:1.25;color:__FG__;transition:color .2s}
-          .msheet .mlist a:last-child{border-bottom:0}
-          .msheet .mlist a:hover,.msheet .mlist a:active{color:__ACC__}
-          .msheet .mpill{align-self:flex-start;background:__PBG__;color:__PFG__;font-weight:800;padding:14px 26px;border-radius:__PR__;font-size:15.5px}
-          @media(max-width:820px){.mbtn{display:flex}.nav{justify-content:flex-start;gap:8px}.nav>.pill{margin-inline-start:auto}}
-          """
-
-          BTN = """
-            <button class="mbtn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="msheet"><i></i></button>
-          """
-
-          SHEET = """
-          <div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-label="القائمة">
-            <div class="mtop"><span class="mlogo">__LOGO__</span><button class="mclose" type="button" aria-label="اقفل القائمة"></button></div>
-            <div class="mlist">__LINKS__</div>
-            <a class="mpill" href="https://wa.me/201274316731" rel="noopener">__PILL__</a>
-          </div>
-          """
-
-          JS = """
-          <script>
-          (function(){
-            var b=document.querySelector('.mbtn'),s=document.getElementById('msheet');
-            if(!b||!s)return;
-            function set(o){document.documentElement.classList.toggle('menu-open',o);b.setAttribute('aria-expanded',o?'true':'false');}
-            b.addEventListener('click',function(){set(!document.documentElement.classList.contains('menu-open'))});
-            s.addEventListener('click',function(e){if(e.target.closest('a')||e.target.closest('.mclose'))set(false)});
-            addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
-            addEventListener('resize',function(){if(innerWidth>820)set(false)});
-          })();
-          </script>
-          """
-
-          SITES = {
-              'naqee': dict(
-                  logo='نقيع',
-                  links=[('#p1', 'الورقة'), ('#p2', 'النقع'), ('#p4', 'الكوب')],
-                  pill='احجز ترابيزة',
-                  css=dict(BG='var(--cream)', FG='var(--forest)', LINE='rgba(30,59,47,.18)',
-                           ACC='var(--pink)', PBG='var(--pink)', PFG='#fff', PR='2px'),
-              ),
-              'hagar': dict(
-                  logo='حَجَر',
-                  links=[('#p2', 'العجين'), ('#p3', 'الصلصة'), ('#p5', 'الحجر'), ('#p6', 'الفرن')],
-                  pill='اطلب بيتزا',
-                  css=dict(BG='var(--bg)', FG='var(--ink)', LINE='rgba(244,246,255,.16)',
-                           ACC='var(--fire)', PBG='var(--blue)', PFG='#f4f6ff', PR='2px'),
-              ),
-              'noise': dict(
-                  logo='NOISE',
-                  links=[('#p1', 'الملاعب'), ('#p2', 'الصوت'), ('#p3', 'الأسعار'), ('#p4', 'المواعيد')],
-                  pill='احجز ملعب',
-                  css=dict(BG='var(--co-x)', FG='var(--sn)', LINE='rgba(246,244,238,.18)',
-                           ACC='var(--li)', PBG='var(--li)', PFG='var(--co-x)', PR='99px'),
-              ),
-          }
-
-
-          def patch(path, cfg):
-              s = open(path, encoding='utf-8').read()
-              if 'id="msheet"' in s:
-                  print('skip (already patched):', path)
-                  return
-              css = CSS
-              for k, v in cfg['css'].items():
-                  css = css.replace('__%s__' % k, v)
-              sheet = SHEET.replace('__LOGO__', cfg['logo']).replace('__PILL__', cfg['pill'])
-              sheet = sheet.replace('__LINKS__', ''.join('<a href="%s">%s</a>' % (h, t) for h, t in cfg['links']))
-
-              assert s.count('</style>') >= 1 and s.count('</header>') == 1 and s.count('</body>') == 1, path
-              s = s.replace('</style>', css + '</style>', 1)
-              s = s.replace('</header>', BTN + '</header>', 1)
-              s = s.replace('</header>', '</header>' + sheet, 1)
-              s = s.replace('</body>', JS + '</body>', 1)
-              open(path, 'w', encoding='utf-8').write(s)
-              print('patched', path, len(s))
-
-
-          import os
-          for name in ('naqee', 'hagar'):
-              patch(os.path.join(name, 'index.html'), SITES[name])
+          p = 'hagar/index.html'
+          s = open(p, encoding='utf-8').read()
+          if '/* hero-fix */' in s:
+              print('skip (already patched)')
+          else:
+              fix = ("\n/* hero-fix */\n"
+                     ".pane-in.hero .eb{margin-bottom:34px}\n"
+                     "@media(max-width:820px){.pane-in.hero{padding-bottom:12vh}}\n")
+              assert s.count('</style>') == 1
+              s = s.replace('</style>', fix + '</style>', 1)
+              open(p, 'w', encoding='utf-8').write(s)
+              print('patched', len(s))
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add naqee/index.html hagar/index.html
-          git commit -m "Add mobile menu to naqee and hagar"
+          git add hagar/index.html
+          git commit -m "Fix hero kicker spacing on hagar"
           git push

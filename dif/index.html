@@ -786,11 +786,20 @@ function story() {
 var vh = window.innerHeight;
 var y = window.scrollY || window.pageYOffset;
 var p = clamp(y / (vh * 2), 0, 1);
+var mob = window.innerWidth <= 820;
+if (mob) {
+state.level = ease(seg(p, 0.27, 0.56));
+state.pour = Math.min(ease(seg(p, 0.29, 0.34)), 1 - ease(seg(p, 0.345, 0.375)));
+state.cream = ease(seg(p, 0.44, 0.64));
+state.drizzle = ease(seg(p, 0.68, 0.86));
+state.tilt = 0.055 * Math.sin(Math.PI * seg(p, 0.28, 0.45));
+} else {
 state.level = ease(seg(p, 0.10, 0.46));
 state.pour = Math.min(ease(seg(p, 0.13, 0.22)), 1 - ease(seg(p, 0.40, 0.47)));
 state.cream = ease(seg(p, 0.50, 0.72));
 state.drizzle = ease(seg(p, 0.74, 0.88));
 state.tilt = 0.055 * Math.sin(Math.PI * seg(p, 0.12, 0.5));
+}
 if (nav) nav.classList.toggle('solid', y > vh * 0.52);
 var active = Math.min(2, Math.floor(y / (vh * 0.98)));
 dots.forEach(function (d, i) { d.classList.toggle('on', i === active); });
@@ -815,7 +824,9 @@ window.addEventListener('resize', function () { layout(); story(); });
 if ('IntersectionObserver' in window) {
 var io = new IntersectionObserver(function (entries) {
 entries.forEach(function (en) {
-if (en.isIntersecting) en.target.classList.add('in');
+if (!en.isIntersecting) return;
+if (en.target.classList.contains('panel') && window.innerWidth <= 820) return;
+en.target.classList.add('in');
 });
 }, { threshold: 0.22 });
 panels.forEach(function (p) { io.observe(p); });
@@ -828,13 +839,17 @@ function revealFallback() {
 var vh = window.innerHeight;
 panels.forEach(function (p) {
 var r = p.getBoundingClientRect();
-if (r.top < vh * 0.6 && r.bottom > vh * 0.25) p.classList.add('in');
+var cut = window.innerWidth <= 820 ? 0.24 : 0.6;
+if (r.top < vh * cut && r.bottom > vh * 0.12) p.classList.add('in');
 });
 }
 window.addEventListener('scroll', revealFallback, { passive: true });
 window.addEventListener('load', revealFallback);
 setTimeout(revealFallback, 900);
-setTimeout(function () { panels.forEach(function (p) { if (!p.classList.contains('in')) p.classList.add('in'); }); }, 4000);
+setTimeout(function () {
+if (window.innerWidth <= 820) return;
+panels.forEach(function (p) { if (!p.classList.contains('in')) p.classList.add('in'); });
+}, 4000);
 dots.forEach(function (d) {
 d.addEventListener('click', function () {
 var i = +d.getAttribute('data-go');

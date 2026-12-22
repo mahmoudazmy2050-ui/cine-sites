@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة التأثيرات · جرّبها بالعربي</title>
+<meta name="description" content="مكتبة تأثيرات مستقلة: زجاج سائل في الناف بار، أثر صور ورا المؤشر، ووضع الكشاف. تحترم prefers-reduced-motion وتشتغل على الموبايل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070e;--panel:#0b1020;--line:rgba(150,180,255,.16);--ink:#e9efff;--dim:rgba(233,239,255,.62);--v:#7c4dff;--c:#31d7f0;--pad:clamp(18px,5vw,64px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.85;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.skip{position:fixed;top:-80px;inset-inline-start:12px;z-index:200;background:var(--v);padding:10px 18px;border-radius:12px}
+.skip:focus{top:12px}
+.nav{position:fixed;inset:0 0 auto;z-index:90;background:transparent}
+.nav-in{display:flex;align-items:center;gap:clamp(10px,2.4vw,28px);width:min(1240px,100%);margin:0 auto;padding:0 var(--pad);height:70px}
+.logo{font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.logo b{background:linear-gradient(120deg,var(--v),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{display:flex;gap:clamp(10px,2vw,26px);margin-inline-start:auto;font-size:.92rem;color:var(--dim)}
+.nav-links a:hover{color:var(--ink)}
+main{position:relative}
+.hero{min-height:88vh;display:grid;align-content:center;gap:22px;padding:120px var(--pad) 80px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-30% -10% auto auto;width:70vw;height:70vw;background:radial-gradient(circle at 50% 50%,rgba(124,77,255,.34),transparent 62%);filter:blur(20px)}
+.hero:after{content:"";position:absolute;inset:auto auto -40% -20%;width:60vw;height:60vw;background:radial-gradient(circle at 50% 50%,rgba(49,215,240,.22),transparent 60%)}
+.kicker{font-size:.82rem;letter-spacing:.22em;color:var(--c);text-transform:uppercase}
+h1{font-size:clamp(2.4rem,7vw,5.2rem);line-height:1.12;font-weight:800;letter-spacing:-.01em}
+h1 em{font-style:normal;background:linear-gradient(120deg,var(--v),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{max-width:56ch;color:var(--dim);font-size:clamp(1rem,2.2vw,1.18rem)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:600;font-size:.95rem}
+.btn.p{background:linear-gradient(120deg,var(--v),var(--c));color:#04060f;border:0}
+.sec{padding:clamp(56px,9vw,120px) var(--pad);border-top:1px solid var(--line);position:relative}
+.sec-in{max-width:1180px;margin:0 auto;display:grid;gap:26px}
+.num{font-size:.8rem;letter-spacing:.2em;color:var(--c)}
+h2{font-size:clamp(1.7rem,4.4vw,3rem);line-height:1.2;font-weight:800}
+h2 small{display:block;font-size:.42em;font-weight:600;color:var(--dim);letter-spacing:.02em;margin-top:10px}
+p{color:var(--dim);max-width:62ch}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:8px}
+.card{padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01))}
+.card h3{font-size:1.02rem;margin-bottom:6px}
+.card p{font-size:.92rem;line-height:1.75}
+pre{direction:ltr;text-align:left;background:#070b16;border:1px solid var(--line);border-radius:16px;padding:16px 18px;overflow:auto;font-size:.82rem;line-height:1.7;color:#cfe0ff}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.foot{padding:56px var(--pad) 90px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;color:var(--dim);font-size:.9rem}
+.tag{font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--c)}
+.sw{display:flex;gap:8px;margin-top:12px}
+.sw i{width:34px;height:34px;border-radius:10px;display:block;border:1px solid rgba(255,255,255,.18)}
+@media(max-width:720px){.nav-links{display:none}.hero{padding-top:100px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#fx1">تخطّى للمحتوى</a>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top"><span>fx</span><b>مكتبة التأثيرات</b></a>
+    <nav class="nav-links" aria-label="الأقسام">
+      <a href="#fx1">الزجاج</a><a href="#fx2">أثر الصور</a><a href="#fx3">الكشاف</a><a href="#how">التركيب</a>
+    </nav>
+    <span class="tag">v1</span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <span class="kicker">جرّبها بالعربي · مكتبة تأثيرات</span>
+    <h1>تأثيرات <em>بتتحس</em><br>مش بتتشاف بس.</h1>
+    <p class="lede">تلات تأثيرات من ريل «10 website effects» جاهزة كمكتبة واحدة: زجاج سائل في الناف بار، صور بتقع ورا المؤشر، ووضع كشاف. ملف واحد، من غير أي مكتبة خارجية، بيحترم إعدادات تقليل الحركة وبيخفّف نفسه على الموبايل.</p>
+    <div class="cta">
+      <a class="btn p" href="#fx1">شوف التلاتة</a>
+      <a class="btn" href="#how">إزاي نركبها</a>
+    </div>
+  </section>
+
+  <section class="sec" id="fx1">
+    <div class="sec-in">
+      <span class="num">01</span>
+      <h2>زجاج سائل<small>الناف بار بقى بطاقة زجاج طايرة فوق الصفحة: بلور خلفي، حرف لامع، ولمعة بتتحرك مع المؤشر.</small></h2>
+      <p>اللي تحت الناف بار بيتشوّش ويتلوّن مع الحركة (backdrop-filter)، والحرف بيلمع في الناحية اللي فيها المؤشر، وفي حافة داخلية فاتحة بتدي إحساس انكسار الضوء على الحيطة. لما تسكرول، الزجاج بيغبق شوية.</p>
+      <div class="grid">
+        <div class="card"><h3>اللي بيتحسب</h3><p>بلور ١٨px + تشبّع ١٨٥٪، لمعة radial بتتبع المؤشر، حد داخلي فاتح، وظل ناعم.</p></div>
+        <div class="card"><h3>على الموبايل</h3><p>البلور بينزل لـ١٠px على الأجهزة الضعيفة عشان السكرول يفضل ناعم.</p></div>
+        <div class="card"><h3>الاحتياطي</h3><p>لو المتصفح مش بيدعم backdrop-filter، بتبان كبطاقة شفافة عادية والنص مقروء.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="fx2">
+    <div class="sec-in">
+      <span class="num">02</span>
+      <h2>أثر الصور<small>وانت بتحرك الماوس، صور بتقع وراك وبتختفي.</small></h2>
+      <p>كل ما المؤشر يتحرك مسافة معينة، بتظهر صورة في مكانه، بميل عشوائي بسيط، وبتختفي في أقل من ثانية. الصور بتتاخد من صور الصفحة نفسها، ولو مفيش صور بتتولّد بلاطات لون من باليت الموقع. على التاتش بيتوقف تماماً.</p>
+      <div class="grid">
+        <div class="card"><h3>اللي بيتحسب</h3><p>مسافة ١٠٥px بين صورة وصورة، عمر ٩٠٠ms، ٨ عناصر بس في الذاكرة (pool) — مفيش تسريب.</p></div>
+        <div class="card"><h3>على الموبايل</h3><p>متوقف. الإصبع مش مؤشر، والحركة كانت هتبقى مزعجة وبتاكل بطارية.</p></div>
+        <div class="card"><h3>الاحتياطي</h3><p>مع prefers-reduced-motion بيتوقف، والصور بتتحوّل لبلاطات لون لو الصفحة مفيهاش صور.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="fx3">
+    <div class="sec-in">
+      <span class="num">03</span>
+      <h2>وضع الكشاف<small>الصفحة بتطفى، والضوء بيتبع إيدك.</small></h2>
+      <p>زرار صغير تحت على الشمال بيفتح الوضع. الصفحة كلها بتغبق ما عدا دايرة نور حوالين المؤشر (أو صباعك على الموبايل)، وفي وهج دافي على الحرف. لو سبت الماوس ساكن، النور بيدور لوحده ببطء عشان الصفحة تفضل حيّة. Esc بيقفل.</p>
+      <div class="grid">
+        <div class="card"><h3>اللي بيتحسب</h3><p>طبقة ثابتة بـmask على شكل دايرة، بتتحدّث في rAF واحد، مفيش أي إعادة رسم للصفحة.</p></div>
+        <div class="card"><h3>على الموبايل</h3><p>دايرة النور أكبر ١.٣٥× وبتتبع اللمس، والزرار بعيد عن منطقة الإبهام.</p></div>
+        <div class="card"><h3>الاحتياطي</h3><p>مع تقليل الحركة بيقف الدوران التلقائي، والكشاف بيفضل شغال لأنه بإيد المستخدم.</p></div>
+      </div>
+      <div class="sw" aria-hidden="true"><i style="background:#7c4dff"></i><i style="background:#31d7f0"></i><i style="background:#ffd166"></i><i style="background:#ff6b9a"></i><i style="background:#8be28b"></i></div>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="sec-in">
+      <span class="num">04</span>
+      <h2>التركيب<small>سطرين في آخر الصفحة، وبس.</small></h2>
+      <p>كل موقع بياخد نسخة من <code>fx.js</code> جوه فولدره (مفيش فولدر مشترك بيربط المواقع). الضبط اختياري من <code>FX_CFG</code>.</p>
+      <pre><code>&lt;script&gt;window.FX_CFG = {
+  glassTarget: '.nav-in',      // أو سيبها فاضية وهو بيلاقي الناف بار
+  glassInset: true,            // الناف بار نفسه بيبقى pill طايرة
+  trailImages: ['img/a.jpg'],  // اختياري
+  trailPalette: ['#7c4dff', '#31d7f0'],
+  torchRadius: 190
+};&lt;/script&gt;
+&lt;script src="fx.js" defer&gt;&lt;/script&gt;</code></pre>
+      <p>مفاتيح للاختبار: <code>?rm=1</code> بيشغّل مسار تقليل الحركة، و<code>?torch=1</code> بيفتح الكشاف على طول.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>مكتبة التأثيرات · جرّبها بالعربي</span>
+    <span>بدون مكتبات خارجية · تحترم تقليل الحركة · موبايل أولاً</span>
+  </footer>
+</main>
+
+<script>window.FX_CFG = { glassTarget: '.nav-in', glassInset: false, trailPalette: ['#7c4dff', '#31d7f0', '#ffd166', '#ff6b9a', '#8be28b'] };</script>
+<script src="fx.js" defer></script>
+</body>
+</html>
